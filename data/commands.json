@@ -542,16 +542,17 @@
     },
     {
       "cmd": "flirt", "group": "social", "src": "rics",
-      "summary": "Dein Pawn flirtet mit einem anderen.",
+      "summary": "Dein Pawn flirtet mit einem anderen. Mit der Zeit kann daraus ein Date oder eine Beziehung werden.",
       "usage": [ { "syntax": "!flirt [@Zuschauer|Pawnname|random]" } ],
       "effect": "Eine romantische Annäherung. Passt das Paar nicht zusammen, wird sie abgelehnt. Kostet Coins (Standard 20).",
-      "notes": ["Hat dein Pawn schon einen Partner und flirtet mit einem anderen, kostet das extra Karma."]
+      "notes": ["Hat dein Pawn schon einen Partner und flirtet mit einem anderen, kostet das extra Karma.", "Ist der andere vergeben, kann dessen Partner eifersüchtig werden und zuschlagen.", "Beim eigenen Partner zeigt dein Pawn Zuneigung.", "Nur unter Erwachsenen."]
     },
     {
       "cmd": "marry", "group": "social", "src": "rics",
       "summary": "Dein Pawn macht einen Heiratsantrag.",
       "usage": [ { "syntax": "!marry [@Zuschauer|Pawnname|random]" } ],
-      "effect": "Ein Antrag mit hohem Risiko. Passen die beiden nicht zusammen, wird er abgelehnt. Kostet Coins (Standard 50) und braucht Karma (Standard 10)."
+      "effect": "Ein Antrag mit hohem Risiko. Passen die beiden nicht zusammen, wird er abgelehnt. Kostet Coins (Standard 50) und braucht Karma (Standard 10).",
+      "notes": ["Nur unter Erwachsenen."]
     },
     {
       "cmd": "insult", "group": "social", "src": "rics",
