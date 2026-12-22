@@ -1997,7 +1997,9 @@
     "Degree": 0,
     "Description": "{PAWN_nameDef} wird nach einer Weile im selben Job oder in derselben Beziehung unruhig. Die Angst vor Bindung sorgt dafür, dass {PAWN_pronoun} gern wechselt.",
     "Stats": [],
-    "Conflicts": [],
+    "Conflicts": [
+      "Bindungsscheu"
+    ],
     "CanAdd": true,
     "CanRemove": true,
     "AddPrice": 150,
@@ -2290,7 +2292,9 @@
     "Degree": 0,
     "Description": "{PAWN_nameDef} findet überall Schönheit. {PAWN_pronoun} sieht die Welt in einem Sandkorn.\n\nDas bewusste Sabotieren des eigenen Lebens hält {PAWN_nameDef} für eine verachtenswerte Tat.",
     "Stats": [],
-    "Conflicts": [],
+    "Conflicts": [
+      "Stimmungsschwankungen"
+    ],
     "CanAdd": true,
     "CanRemove": true,
     "AddPrice": 150,
