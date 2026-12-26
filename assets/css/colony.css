@@ -165,3 +165,23 @@ button.an-group:hover { border-color: var(--accent); }
 .kt-b.m-good i { background: var(--good); }
 .kt-n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .kt-job { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+
+/* Was dieser Kolonist von meinem hält (character/opinion.js) */
+.like { display: inline-flex; align-items: center; gap: 3px; font-size: .78rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--muted); }
+.like.good { color: var(--good); }
+.like.doom { color: var(--doom); }
+.kol-tile .like { position: absolute; top: 6px; right: 7px; }
+
+/* Startseite: Kolonisten in einer Reihe (Handy: wischen) */
+.pawn-row { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.pawn-row[hidden] { display: none; }
+.pawn-row .kol-tile { flex: 0 0 112px; padding: 8px 8px 9px; }
+.pawn-row .kt-pic, .pawn-row .kt-portrait { width: 56px; height: 56px; }
+.pawn-row .kt-pic { margin: 14px 0 2px; }
+.pawn-row .kt-portrait { font-size: 1.3rem; }
+.pawn-row .kt-state { width: 24px; height: 24px; font-size: .75rem; }
+.pawn-row .kt-me { left: -20px; top: -18px; }
+.pawn-row .kt-name { font-size: .9rem; }
+.pawn-row :is(.kt-sub, .kt-job) { display: none; }
+.pawn-row .kt-bars { gap: 3px; margin-top: 3px; }
+@media (min-width: 760px) { .pawn-row { flex-wrap: wrap; overflow: visible; } }

@@ -21,7 +21,8 @@ Sichtbar nur, solange die Mod läuft. Ohne sie verhält sich die Seite wie eine 
 - **Abklingzeiten** (`cooldowns.js`) werden nachträglich ins DOM gesetzt: „für alle noch …“ (`GameInfo.cooldowns`) bzw. „du noch …“ (`me.cooldowns`); gilt beides, gewinnt die längere. Echtzeit zählt lokal, Spielzeit nur per Abfrage.
 - **Abstimmung:** startet als Pille; eigene Frage des Streamers (`kind: "frage"`) startet aufgeklappt, Umstimmen erlaubt.
 - **Seit du weg warst** (`character/since.js`, `ys-zuletzt`): merkt sich den Stand des eigenen Kolonisten nur im Browser und zeigt nach mindestens 1 Stunde Pause auf „Ich“, was sich geändert hat. Nur Werte aus dem Spiel; ohne Änderung keine Karte. Anderer Kolonist oder älterer Spielstand: kein Vergleich.
-- **Mag dich** (`character/opinion.js`): Meinung aus `/api/log/<id>` (`relations`) im Block „Mit <Name> …“. Liefert das Spiel keine Meinung, steht nichts da.
+- **Kolonisten-Kacheln** (`pawn-tile.js`): Reiter „Kolonie“ und Reihe auf der Startseite. Die kleine Porträt-Leiste (`strip.js`) erscheint nur auf „Ich“ und bei einem einzelnen Kolonisten (`body.show-pawns`).
+- **Mag dich** (`character/opinion.js`; `likeHtml` = kleines Schild an der Kachel): Meinung aus `/api/log/<id>` (`relations`) im Block „Mit <Name> …“. Liefert das Spiel keine Meinung, steht nichts da.
 - **„Ich“ oben**: nur Karma und Restzeit in einer Zeile – Münzstand steht schon in der Leiste, nicht doppelt zeigen.
 - **Kolonisten-Karte** (`character/share-card.js`): Bild wird im Browser auf Canvas gemalt, nichts wird hochgeladen. Porträt per `fetch` mit CORS; ohne Leserecht steht dort der Anfangsbuchstabe.
 - **Feedback** (`../feedback.js`): nur bei laufender Mod, Fenster nie über Stream/Chat, nur `textContent`. Lesen: `../RICS-Live/tools/feedback-lesen.py`.

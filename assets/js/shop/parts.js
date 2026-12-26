@@ -4,7 +4,6 @@ import { session } from '../core/storage.js';
 import { fillAll as fillPics } from '../ui/pics.js';
 import { markCosts } from './budget.js';
 
-const PAGE = 48;
 export const norm = (s) => plain(s).toLowerCase();
 
 const QUERY_KEY = 'ys-q';
@@ -31,12 +30,13 @@ export function options(values, counts, allLabel) {
 }
 
 /**
- * Liste, die ihre Einträge seitenweise in `host` zeichnet („Mehr anzeigen“). Rückgabe: show(einträge) – ersetzt den Inhalt.
+ * Liste, die ihre Einträge seitenweise in `host` zeichnet („Mehr anzeigen“); `first` = so viele zuerst, danach je 48.
+ * countEl (Trefferzahl) darf fehlen. Rückgabe: show(einträge) – ersetzt den Inhalt.
  */
-export function pagedList(host, countEl, renderOne, emptyText) {
+export function pagedList(host, countEl, renderOne, emptyText, first = 48) {
   let list = [], shown = 0;
   const drawNext = () => {
-    const next = list.slice(shown, shown + PAGE);
+    const next = list.slice(shown, shown + (shown ? 48 : first));
     shown += next.length;
     host.querySelector('.more-wrap')?.remove();
     host.insertAdjacentHTML('beforeend', next.map(renderOne).join('') + (shown < list.length
@@ -48,7 +48,7 @@ export function pagedList(host, countEl, renderOne, emptyText) {
   return (entries) => {
     list = entries; shown = 0;
     host.innerHTML = list.length ? '' : `<div class="empty">${esc(emptyText)}</div>`;
-    countEl.textContent = list.length ? `${fmt(list.length)} Treffer` : '';
+    if (countEl) countEl.textContent = list.length ? `${fmt(list.length)} Treffer` : '';
     if (list.length) drawNext();
   };
 }

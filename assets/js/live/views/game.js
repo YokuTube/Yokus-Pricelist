@@ -23,10 +23,10 @@ function spielHtml(g, res) {
   let body;
   if (spielSub === 'research') body = `<section class="card ch-sec rs-card"><h4>Forschung</h4>${researchHtml(res, g)}</section>`;
   else if (spielSub === 'stock') body = `<section class="card ch-sec"><h4>Vorräte</h4>${stockHtml(g.stock)}</section>`;
-  else if (spielSub === 'factions') body = `<div class="grid cols-2"><section class="card ch-sec"><h4>Fraktionen</h4>${factionsHtml(g.factions)}</section>${visitorsHtml(g.visitors, g.factions)}</div>`;
+  else if (spielSub === 'factions') body = `<div class="grid cols-2 fit"><section class="card ch-sec"><h4>Fraktionen</h4>${factionsHtml(g.factions)}</section>${visitorsHtml(g.visitors, g.factions)}</div>`;
   else if (spielSub === 'history') body = `<section class="card ch-sec"><h4>Koloniewert-Verlauf</h4>${wealthHtml(g.wealthHistory, gEvs)}</section>`;
   else body = `${overviewHtml(g)}${duelStripHtml(g)}${slotsCardHtml(g)}
-    <div class="grid cols-2" style="margin-top:12px">
+    <div class="grid cols-2 fit" style="margin-top:12px">
       <section class="card ch-sec"><h4>Gerade los</h4>${conditionsHtml(g.conditions)}</section>
       <section class="card ch-sec"><h4>Was zuletzt passiert ist</h4>${recentEventsHtml(gEvs)}</section>
       ${Array.isArray(g.goals) ? `<section class="card ch-sec" style="grid-column:1/-1"><h4>Gemeinschaftsziele</h4>${goalsHtml(g.goals)}</section>` : ''}

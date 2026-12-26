@@ -1,20 +1,20 @@
-// Ansicht „Start“: Suche über alles, Einführung, Item-Streifen, Schaufenster, Glossar.
+// Ansicht „Start“: oben die Kolonisten (live), dann Suche über alles, Merkliste und direkt die Items zum Kaufen. Erklärungen stehen in guide.js.
 import { esc, rich, cap, slug, fmt } from '../core/html.js';
 import { debounce } from '../core/dom.js';
-import { local } from '../core/storage.js';
 import { makeMatcher } from '../core/search.js';
-import { cmdBtn, pickBtn } from '../ui/buttons.js';
-import { karmaBadge } from '../ui/symbols.js';
-import { icon } from '../ui/icons.js';
-import { fillAll as fillPics } from '../ui/pics.js';
+import { cmdBtn } from '../ui/buttons.js';
+import { karmaBadge, coin } from '../ui/symbols.js';
+import { fillAll as fillPics, hasStaticPic } from '../ui/pics.js';
 import { eventPic, weatherPic } from '../ui/event-pics.js';
 import { onWhile } from '../live/api.js';
-import { norm, passQuery } from './parts.js';
+import { pawnRow } from '../live/pawn-tile.js';
+import { norm, passQuery, pagedList, choiceGroup } from './parts.js';
 import { needHtml, markCosts, watchCosts } from './budget.js';
 import { favoritesOf, starBtn } from './favorites.js';
-import { fresh, newsBadge } from './news.js';
+import { fresh } from './news.js';
 import { catIcon } from './categories.js';
 import { showItemRow, bindQuantity } from './quantity.js';
+import { itemTile, itemRow, catBarHtml, bindTiles, columns } from './item-grid.js';
 
 function uniRow(title, sub, price, cmd, link, pic = '') {
   const body = `<div class="uni-title">${title}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}`;
@@ -22,137 +22,73 @@ function uniRow(title, sub, price, cmd, link, pic = '') {
     ${price ? `<div class="price">${fmt(price)}${needHtml(price)}</div>` : ''}<div class="uni-act">${cmd ? cmdBtn(cmd) : link || ''}</div></div>`;
 }
 
-/** Schaufenster: je ein Beispiel-Ausschnitt, damit man sofort sieht, was alles geht. */
-function showcase(data) {
-  const on = (cmd) => data.commands.list.some((c) => c.cmd === cmd && c.enabled);
-  const sold = data.items.filter((i) => i.enabled);
-  const known = byPreference(sold), itemPick = known.slice(0, Math.max(3, known.filter((i) => PREFERRED.includes(i.defName)).length));
-  const cheapest = (k) => data.events.filter((e) => e.karma === k).sort((a, b) => a.cost - b.cost)[0];
-  const evPick = ['Good', 'Neutral', 'Bad', 'Doom'].map(cheapest).filter(Boolean);
-  const wPref = ['Clear', 'Rain', 'RainyThunderstorm'];
-  const wPick = wPref.map((d) => data.weather.find((w) => w.defName === d)).filter(Boolean);
-  data.weather.forEach((w) => { if (wPick.length < 3 && !wPick.includes(w)) wPick.push(w); });
-  const chips = (arr) => `<div class="cmd-row">${arr.join('')}</div>`;
-  const card = (title, tab, body, more) => `
-    <article class="card show-card"><h3><a href="#/${tab}">${icon(tab, 20)}${esc(title)}</a></h3>${body}${more ? `<a class="more" href="#/${tab}">${esc(more)} →</a>` : ''}</article>`;
-  const out = [];
-  if (itemPick.length) out.push(card('Items kaufen', 'items',
-    itemPick.map((i) => showItemRow(i)).join(''), `Alle ${fmt(sold.length)} Items ansehen`));
-  if (evPick.length) out.push(card('Events auslösen', 'events',
-    evPick.map((e) => eventRow(e)).join(''), `Alle ${fmt(data.events.length)} Events ansehen`));
-  if (wPick.length) out.push(card('Wetter ändern', 'wetter',
-    wPick.map((w) => uniRow(esc(cap(w.label)), esc(w.text || ''), w.cost, '!weather ' + w.cmdName, '', weatherPic(w.defName, w.label, w.karma, 44, w.text))).join(''), `Alle ${fmt(data.weather.length)} Wetterlagen ansehen`));
-  const own = [['!mypawn', '!mypawn'], ['!genderswap', '!genderswap'], ['!sethair list', '!sethair list'], ['!dyehair list', '!dyehair list'], ['!addtrait', '!addtrait ']]
-    .filter(([, c]) => on(c.trim().split(' ')[0].slice(1)));
-  if (own.length) out.push(card('Deinen Pawn gestalten', 'befehle',
-    chips(own.map(([l, c]) => pickBtn(l, c))), 'Alle Befehle ansehen'));
-  const soc = [['!duel Name', '!duel '], ['!flirt', '!flirt'], ['!deeptalk', '!deeptalk'], ['!chitchat', '!chitchat'], ['!buildrapport', '!buildrapport']]
-    .filter(([, c]) => on(c.trim().slice(1)));
-  if (soc.length) out.push(card('Mit anderen Pawns', 'befehle',
-    chips(soc.map(([l, c]) => pickBtn(l, c))), 'Soziales & Duelle ansehen'));
-  const team = [on('goal') ? ['!goal', '!goal'] : null, on('vote') ? ['Abstimmung: einfach die Zahl schreiben', '2'] : null].filter(Boolean);
-  if (team.length) out.push(card('Gemeinsam mit dem Chat', 'befehle',
-    chips(team.map(([l, c]) => pickBtn(l, c))), 'Mehr ansehen'));
-  out.push(card('Rassen & Eigenschaften', 'rassen',
-    chips([pickBtn('!join', '!join'), pickBtn('!races', '!races')]), 'Rassen ansehen'));
-  return out.join('');
-}
-
-/** Einführung als vier Symbolkarten. */
-function introCardsHtml() {
-  const card = (ico, title, text, extra = '') => `<li class="ic-card"><span class="ic-ico" aria-hidden="true">${ico}</span><b class="ic-t">${title}</b><span class="ic-x">${text}</span>${extra}</li>`;
-  return `<ol class="intro-cards">
-    ${card('🎮', 'Beitreten', 'Schreib <code>!join</code> in den Chat – dann bekommst du einen eigenen Kolonisten.')}
-    ${card('🪙', 'Coins sammeln', 'Du bekommst sie fürs Dabeisein. <code>!bal</code> zeigt dir, wie viele.')}
-    ${card('🔍', 'Stöbern', 'Items, Events, Wetter und Traits – alles mit Preis, nichts auswendig lernen.')}
-    ${card('📋', 'Kopieren', 'Befehl antippen, im Chat einfügen, abschicken. Fertig.')}
-  </ol>`;
-}
+/** Zeile für ein Event oder eine Wetterlage. */
+const eventRow = (e, star = '') => uniRow(`${esc(cap(e.label))} ${karmaBadge(e.karma)}${star}`, esc(e.text || ''), e.cost, '!event ' + e.cmdName, '', eventPic(e.defName, e.label, e.karma, 44));
+const weatherRow = (w, star = '') => uniRow(`${esc(cap(w.label))} ${karmaBadge(w.karma)}${star}`, esc(w.text || ''), w.cost, '!weather ' + w.cmdName, '', weatherPic(w.defName, w.label, w.karma, 44, w.text));
 
 const PREFERRED = ['Steel', 'MedicineIndustrial', 'Silver', 'WoodLog', 'ComponentIndustrial', 'Beer'];
 /** Bekannte Items zuerst, dann der Rest. */
 const byPreference = (sold) => [...PREFERRED.map((d) => sold.find((i) => i.defName === d)).filter(Boolean), ...sold.filter((i) => !PREFERRED.includes(i.defName))];
 
-/** Streifen „Im Angebot“: sechs Kacheln. Gibt es Neues, stehen bis zu vier neue Items (sonst Events) vorne. */
-function teaserHtml(data, sold) {
-  if (!sold.length) return '';
-  const newItems = fresh(data.news, 'item', data.items, 4), newEvents = fresh(data.news, 'event', data.events, 4 - newItems.length);
-  const usual = byPreference(sold).filter((i) => !newItems.includes(i)).slice(0, 6 - newItems.length - newEvents.length);
-  const tile = (tab, name, price, key, pic) => `<a class="tz-tile" href="#/${tab}"${data.news?.map.has(key) ? ` data-q="${esc(name)}"` : ''} title="${esc(name)} – ${fmt(price)} Coins">${newsBadge(data.news, key)}${pic}<b class="tz-name">${esc(name)}</b><span class="tz-price small muted">${fmt(price)} 🪙</span></a>`;
-  const item = (i) => tile('items', i.name, i.price, 'item:' + i.defName, `<span class="tz-pic" aria-hidden="true" data-pickey="t_${esc(i.defName)}" data-pcls="tz-img" data-psize="48"><i class="it-emo">${catIcon(i.category)}</i></span>`);
-  const event = (e) => tile('events', cap(e.label), e.cost, 'event:' + e.defName, eventPic(e.defName, e.label, e.karma, 48));
-  return `<h2 style="margin:22px 0 10px;font-size:1.15rem">Im Angebot</h2><div class="tz-teaser"><div class="tz-strip">${newItems.map(item).join('')}${newEvents.map(event).join('')}${usual.map(item).join('')}</div><a class="small tz-all" href="#/items">Alle ${fmt(sold.length)} Items →</a></div>`;
+/** Reihenfolge der Kacheln: Neues vorne (nur mit fertigem Bild), dann Bekanntes, dann A–Z. */
+function startOrder(data, sold) {
+  const first = fresh(data.news, sold.filter((i) => hasStaticPic('t_' + i.defName)), 4);
+  return [...first, ...byPreference([...sold].sort((a, b) => a.name.localeCompare(b.name, 'de'))).filter((i) => !first.includes(i))];
 }
 
-/** Zeile für ein Event oder eine Wetterlage. */
-const eventRow = (e, star = '') => uniRow(`${esc(cap(e.label))} ${karmaBadge(e.karma)}${star}`, esc(e.text || ''), e.cost, '!event ' + e.cmdName, '', eventPic(e.defName, e.label, e.karma, 44));
-const weatherRow = (w, star = '') => uniRow(`${esc(cap(w.label))} ${karmaBadge(w.karma)}${star}`, esc(w.text || ''), w.cost, '!weather ' + w.cmdName, '', weatherPic(w.defName, w.label, w.karma, 44, w.text));
+// ---------- Merkliste: Kacheln nebeneinander, Antippen klappt den Eintrag darunter auf ----------
+const favPic = ({ kind, entry }) => (kind === 'event' ? eventPic(entry.defName, entry.label, entry.karma, 44) : kind === 'weather' ? weatherPic(entry.defName, entry.label, entry.karma, 44, entry.text)
+  : `<span class="it-ico" data-pickey="t_${esc(entry.defName)}" data-pcls="it-img" data-psize="44"><i class="it-emo" aria-hidden="true">${catIcon(entry.category)}</i></span>`);
 
-/** „Deine Merkliste“ (leer = Abschnitt bleibt weg). */
-function favoritesHtml(data) {
-  const rows = favoritesOf(data).map(({ key, name, kind, entry }) => {
-    const star = ' ' + starBtn(key, name);
-    if (!entry) return `<div class="uni-row"><div class="uni-main"><div class="uni-title">${esc(name)}${star}</div><div class="small muted">Gerade nicht im Store.</div></div></div>`;
-    return kind === 'item' ? showItemRow(entry, { star }) : kind === 'event' ? eventRow(entry, star) : weatherRow(entry, star);
-  });
-  return rows.length ? `<section class="card fav-card" aria-label="Deine Merkliste"><h2>★ Deine Merkliste</h2>${rows.join('')}</section>` : '';
+function favoritesHtml(data, open) {
+  const list = favoritesOf(data);
+  if (!list.length) return '';
+  const cost = (f) => f.entry.price ?? f.entry.cost;
+  const tile = (f) => `<button type="button" class="it-tile fav-tile${f.entry ? '' : ' off'}" data-favopen="${esc(f.key)}" aria-expanded="${open === f.key}">
+    ${f.entry ? favPic(f) : '<span class="it-ico"><i class="it-emo" aria-hidden="true">★</i></span>'}<span class="it-name">${esc(f.name)}</span>${f.entry ? `<span class="it-price">${coin(cost(f))}</span>${needHtml(cost(f))}` : ''}</button>`;
+  const f = list.find((x) => x.key === open), star = f ? ' ' + starBtn(f.key, f.name) : '';
+  const detail = !f ? '' : !f.entry ? `<div class="card fav-open"><b>${esc(f.name)}</b>${star}<div class="small muted">Gerade nicht im Store.</div></div>`
+    : f.kind === 'item' ? itemRow(f.entry, data.news) : `<div class="card fav-open">${f.kind === 'event' ? eventRow(f.entry, star) : weatherRow(f.entry, star)}</div>`;
+  return `<section class="favs" aria-label="Deine Merkliste"><h2 class="mini-h">★ Merkliste</h2><div class="fav-strip">${list.map(tile).join('')}</div>${detail}</section>`;
 }
 
 export function startView(data) {
-  const sold = data.items.filter((i) => i.enabled);
+  const sold = data.items.filter((i) => i.available), order = startOrder(data, sold);
   const html = `
-    <section class="card uni">
-      <input class="search" type="search" id="u-search" aria-label="Alles durchsuchen" placeholder="Suchen: heilen, Regen, Waffe …" autocomplete="off" enterkeyhint="search">
-      <div id="u-results" aria-live="polite"></div>
+    <div class="start-top"><section id="s-pawns" class="pawn-row" aria-label="Kolonisten" hidden></section><div id="fav-slot"></div></div>
+    <input class="search" type="search" id="u-search" aria-label="Alles durchsuchen" placeholder="Suchen: Stahl, heilen, Regen …" autocomplete="off" enterkeyhint="search">
+    <div id="u-results" class="uni" aria-live="polite"></div>
+    <section id="s-shop" aria-label="Items kaufen">
+      <h2 class="mini-h">Items kaufen</h2>
+      ${catBarHtml('s-cats', sold)}
+      <div id="s-list" class="grid it-grid"></div>
     </section>
-
-    <p id="welcome-show" class="small" style="margin:10px 0 0" hidden><button type="button" class="linklike" id="welcome-show-btn">Einführung wieder anzeigen</button></p>
-    <section class="card hero" id="welcome" style="margin-top:14px">
-      <div class="ev-top"><h2>So geht’s</h2><button type="button" class="btn small-btn" id="welcome-hide" title="Blendet die Einführung aus. Du kannst sie jederzeit wieder einblenden.">Ausblenden</button></div>
-      ${introCardsHtml()}
-    </section>
-
-    <div id="fav-slot">${favoritesHtml(data)}</div>
-    ${teaserHtml(data, sold)}
-    <h2 style="margin:22px 0 10px;font-size:1.15rem">Die wichtigsten Befehle</h2>
-    <div class="cmd-row">
-      ${['!join', '!bal', '!mypawn', '!mypawn needs', '!lookup item steel', '!event list', '!commands'].map((c) => cmdBtn(c)).join('')}
-    </div>
-
-    <h2 class="section-title">Beispiele</h2>
-    <div class="grid cols-2">${showcase(data)}</div>
-
-    <h2 style="margin:22px 0 10px;font-size:1.15rem">Kurz erklärt</h2>
-    <div class="card"><dl class="glossary" style="margin:0">
-      <dt>Coins</dt><dd>Die Währung. Damit bezahlst du Items, Events, Operationen und mehr.</dd>
-      <dt>Karma</dt><dd>Gutes tun (Heilen, Helfen, gute Events) belohnt dich, Schlechtes (Überfälle, Katastrophen) kostet Karma. Manche Befehle brauchen ein Mindest-Karma. Mit <code>!karmasettings</code> siehst du die Regeln.</dd>
-      <dt>Pawn</dt><dd>Dein Kolonist im Spiel. Er gehört dir, bis er stirbt oder du ihn mit <code>!leave</code> abgibst.</dd>
-      <dt>Pause (Cooldown)</dt><dd>Viele Events und Befehle kann man nicht dauernd wiederholen. Die Pause zählt in Spieltagen.</dd>
-      <dt>Katastrophe</dt><dd>So heißen die gefährlichsten Events (englisch „Doom“) – sie können die Kolonie ernsthaft bedrohen und sind teuer.</dd>
-    </dl></div>
-    ${data.failed.length ? `<p class="warn" style="margin-top:16px">Einige Daten konnten nicht geladen werden (${data.failed.map(esc).join(', ')}). Manche Tabs sind deshalb leer.</p>` : ''}
-  `;
+    ${data.failed.length ? `<p class="warn" style="margin-top:16px">Einige Daten konnten nicht geladen werden (${data.failed.map(esc).join(', ')}). Manche Tabs sind deshalb leer.</p>` : ''}`;
   function bind(root) {
-    bindQuantity(root); // Menge im Schaufenster
-    watchCosts(root);
-    const favSlot = root.querySelector('#fav-slot');
-    const drawFavs = () => { favSlot.innerHTML = favoritesHtml(data); fillPics(favSlot); markCosts(favSlot); };
-    window.addEventListener('ys-merkliste', drawFavs);
+    pawnRow(root.querySelector('#s-pawns'));
+    bindQuantity(root); watchCosts(root);
     onWhile(root, 'change', () => fillPics(root));   // Live-Mod geht später online: fehlende Symbole nachladen
-    // Einführung ausblendbar (wird im Browser gemerkt)
-    const welcome = root.querySelector('#welcome'), showLink = root.querySelector('#welcome-show');
-    const setWelcome = (visible, remember) => {
-      welcome.hidden = !visible; showLink.hidden = visible;
-      if (remember) local.set('ys-welcome', visible ? 'show' : 'hide');
-    };
-    setWelcome(local.get('ys-welcome') !== 'hide', false);
-    root.querySelector('#welcome-hide').addEventListener('click', () => setWelcome(false, true));
-    root.querySelector('#welcome-show-btn').addEventListener('click', () => setWelcome(true, true));
+    const list = root.querySelector('#s-list');
+    const show = pagedList(list, null, (i) => itemTile(i, data.news), 'Gerade ist nichts im Angebot.', 4 * columns(list));
+    choiceGroup(root.querySelector('#s-cats'), 'cat', (c) => show(c ? order.filter((i) => i.category === c) : order));
+    bindTiles(list, data);
+    show(order);
+
+    const favSlot = root.querySelector('#fav-slot');
+    let openFav = null;
+    const drawFavs = () => { favSlot.innerHTML = favoritesHtml(data, openFav); fillPics(favSlot); markCosts(favSlot); };
+    favSlot.addEventListener('click', (e) => {
+      const key = e.target.closest('[data-favopen]')?.dataset.favopen;
+      if (key) { openFav = openFav === key ? null : key; drawFavs(); }
+    });
+    window.addEventListener('ys-merkliste', drawFavs);
+    drawFavs();
 
     const box = root.querySelector('#u-search'), out = root.querySelector('#u-results');
     const go = (tab, q) => `<a href="#/${tab}" data-q="${esc(q)}" class="small">Alle Treffer ansehen →</a>`;
     const draw = () => {
       const q = norm(box.value);
+      root.classList.toggle('searching', q.length >= 2);   // Treffer statt Merkliste und Kacheln zeigen
       if (q.length < 2) { out.innerHTML = ''; return; }
       const m = makeMatcher(q);
       const sections = [];

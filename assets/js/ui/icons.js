@@ -14,6 +14,9 @@ const P = {
   spiel: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   ereignisse: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   gedenken: '<path d="M6 21V10a6 6 0 0 1 12 0v11z"/><path d="M4 21h16M12 8v6M9.500 10.500h5"/>',
+  mehr: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  anleitung: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.500v.2"/>',
+  app: '<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v7M9 11l3 3 3-3M10.500 18.500h3"/>',
   mods: '<path d="M10 3h4v2.500a1.500 1.500 0 1 0 3 0V3h4v7h-2.500a1.500 1.500 0 1 0 0 3H21v8h-7v-2.500a1.500 1.500 0 1 0-3 0V21H3v-8h2.500a1.500 1.500 0 1 0 0-3H3V3h7z"/>',
 };
 

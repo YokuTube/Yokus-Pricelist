@@ -27,7 +27,7 @@ export function markCosts(root) {
   root.querySelectorAll('[data-cost]').forEach((el) => {
     const missing = have === null ? 0 : Number(el.dataset.cost) - have;
     const wait = missing > 0 ? waitText(missing) : '';
-    const text = missing > 0 ? `noch ${fmt(missing)}${wait ? ` · ≈ ${wait}` : ''}` : '';
+    const text = missing > 0 ? `noch ${fmt(missing)}${wait && !el.closest('.it-tile') ? ` · ≈ ${wait}` : ''}` : '';   // Kacheln: nur der Betrag, sonst bricht es um
     if (el.textContent === text) return;
     el.textContent = text;
     el.title = text ? `Dir fehlen ${fmt(missing)} Münzen${wait ? `. Beim jetzigen Verdienst dauert das etwa ${wait}, solange du im Chat aktiv bist` : ''}.` : '';

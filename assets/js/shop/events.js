@@ -61,20 +61,15 @@ function karmaChips(idPrefix, list = []) {
   </div>`;
 }
 
+/** Umschalter Events | Wetter (zwei Adressen, ein Reiter). */
+const switchHtml = (cur) => `<nav class="log-switch ev-switch" aria-label="Events oder Wetter">${[['events', 'Events'], ['wetter', 'Wetter']].map(([id, label]) => `<a class="seg${id === cur ? ' on' : ''}" href="#/${id}"${id === cur ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
+
 export function eventsView(data) {
   const ev = data.events, { news } = data;
   const mods = countBy(ev, (e) => e.mod);
   const types = countBy(ev, (e) => e.type);
   const html = `
-    <details class="help-box">
-      <summary>So funktionieren Events</summary>
-      <ul>
-        <li>Tippe auf den Befehl-Knopf (z. B. <code>!event aurora</code>), füge ihn im Chat ein – das Event passiert im Spiel, und die Coins werden abgezogen.</li>
-        <li><strong>Gut</strong> belohnt dein Karma, <strong>Schlecht</strong> und <strong>Katastrophe</strong> kosten Karma. Katastrophen sind sehr gefährlich und teuer.</li>
-        <li><strong>Pause</strong> heißt: Danach muss ein paar Spieltage gewartet werden, bevor dasselbe Event wieder geht (falls der Streamer das eingeschaltet hat).</li>
-        <li>Alle Events auf einmal im Chat: <code>!event list</code>. Etwas Bestimmtes suchen: <code>!lookup event raid</code>.</li>
-      </ul>
-    </details>
+    ${switchHtml('events')}
     <div class="toolbar">
       <input class="search" type="search" id="e-search" placeholder="Event suchen …" autocomplete="off" enterkeyhint="search">
       ${budgetBar(favFlag())}
@@ -116,11 +111,7 @@ export function weatherView(data) {
   const w = data.weather, { news } = data;
   const mods = countBy(w, (e) => e.mod);
   const html = `
-    <details class="help-box">
-      <summary>So änderst du das Wetter</summary>
-      <ul><li>Tippe auf den Befehl-Knopf (z. B. <code>!weather rain</code>) und füge ihn im Chat ein. Das Wetter wechselt, die Coins werden abgezogen.</li>
-      <li>Teile des Namens reichen: „rain“ findet auch „foggy rain“. Gefährliche Wetterlagen sind als „Schlecht“ oder „Katastrophe“ markiert.</li></ul>
-    </details>
+    ${switchHtml('wetter')}
     <div class="toolbar">
       <input class="search" type="search" id="w-search" placeholder="Wetter suchen …" autocomplete="off" enterkeyhint="search">
       ${budgetBar(favFlag())}

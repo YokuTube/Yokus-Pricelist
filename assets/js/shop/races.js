@@ -8,15 +8,6 @@ import { choiceGroup } from './parts.js';
 
 export function racesView(data) {
   const html = `
-    <details class="help-box">
-      <summary>So kommst du an einen Pawn</summary>
-      <ul>
-        <li>Der Einstieg ist <code>!join</code> (Warteschlange). Nur falls dir im Chat ein Pawn angeboten wird, bestätigst du mit <code>!acceptpawn</code>.</li>
-        <li>Je nach Einstellung des Streamers kannst du auch selbst wählen: <code>!pawn Rasse Xenotyp</code>, z. B. <code>!pawn human hussar</code>. Hier siehst du, was die Rassen kosten.</li>
-        <li>Zusätzlich kannst du Geschlecht (<code>male</code>/<code>female</code>) und Alter angeben: <code>!pawn human genie female 25</code>.</li>
-        <li>Pro Zuschauer gibt es einen Pawn. Xenotypen brauchen das Biotech-DLC.</li>
-      </ul>
-    </details>
     ${data.races.length > 1 ? `<div class="rc-filter" id="rc-filter" role="group" aria-label="Rasse wählen"><button type="button" class="chip-btn" aria-pressed="true" data-race="">Alle</button>${data.races.map((r) => `<button type="button" class="chip-btn" aria-pressed="false" data-race="${esc(r.key)}">${esc(r.name)}</button>`).join('')}</div>` : ''}
     <div id="r-list">
       ${data.races.length ? data.races.map((r) => raceSection(r)).join('') : '<div class="empty">Keine Rassen freigeschaltet.</div>'}

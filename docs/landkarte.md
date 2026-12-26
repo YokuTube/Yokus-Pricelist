@@ -7,6 +7,7 @@
 - `chat.js` – Optional: Zuschauer können sich mit Twitch verbinden und Befehle direkt aus der Seite in den Chat senden.
 - `early.js` – Läuft als normales Skript vor allem anderen (kein Modul): gespeichertes Design und Rettung bei unvollständigem Laden.
 - `feedback.js` – Feedback von Zuschauern (Fehler/Ideen) -> POST /api/feedback der Mod RICS Live.
+- `install.js` – Als App auf dem Startbildschirm: Angebot des Browsers merken (Knopf unter „Mehr“) und nach langer Pause frisch laden.
 - `main.js` – Einstieg: startet alle Teile und zeichnet die Ansicht zur Adresse (#/items, #/befehle/duel, #/kolonie/<id> …).
 - `tabs.js` – Reiter: welche es gibt, welcher offen ist, Reiterleiste zeichnen.
 - `theme.js` – Hell/Dunkel. Standard ist dunkel; nur wer „Hell“ wählt, bekommt das helle Design (wird gemerkt).
@@ -34,13 +35,16 @@
 - `data.js` – Lädt die JSON-Dateien aus data/ und bringt sie in eine einheitliche Form.
 - `events.js` – Ansichten „Events“ und „Wetter“ (gleiche Karten, gleicher Filter nach Wirkung).
 - `favorites.js` – Merkliste: Lieblings-Items, -Events und -Wetter (Stern), gemerkt im Browser, gezeigt auf der Startseite.
-- `items.js` – Ansicht „Items“: Kachelraster mit Kategorien; Antippen klappt Menge, Befehl und Beschreibung auf.
+- `guide.js` – Ansicht „Anleitung“ (unter „Mehr“): alles Erklärende an einer Stelle, eingeklappt.
+- `item-grid.js` – Kachelraster der Items (Reiter „Items“ und Startseite): Kategorienleiste, Kacheln, aufgeklapptes Item mit Menge und Kaufen.
+- `items.js` – Ansicht „Items“: Kachelraster mit Suche, Kategorien, Filtern und Sortierung.
 - `mods.js` – Ansicht „Mods“: Liste der aktiven Mods.
+- `more.js` – Ansicht „Mehr“: Kacheln zu allen Bereichen, die keinen eigenen Reiter haben.
 - `news.js` – Plaketten „neu“ und „billiger“ an Items, Events und Wetter (aus data/changes.json, Preise aus dem Spiel).
 - `parts.js` – Gemeinsame Bausteine der Preislisten-Seiten: Filterleiste, Auswahllisten, seitenweises Zeichnen.
 - `quantity.js` – Mengenwahl (− Zahl +) und Item-Zeilen, deren Befehl die gewählte Menge trägt.
 - `races.js` – Ansicht „Rassen“: je Rasse/Xenotyp eine Kachel mit Bild, Preis und Befehl.
-- `start.js` – Ansicht „Start“: Suche über alles, Einführung, Item-Streifen, Schaufenster, Glossar.
+- `start.js` – Ansicht „Start“: oben die Kolonisten (live), dann Suche über alles, Merkliste und direkt die Items zum Kaufen. Erklärungen stehen in guide.js.
 - `trait-panel.js` – Eigenschaften des eigenen Kolonisten ändern (oben im Reiter „Traits“): hinzufügen, entfernen, tauschen.
 - `trait-tone.js` – Eigenschaften (Traits) einordnen: gut / schlecht / neutral, veraltet, ausgeblendet.
 - `traits.js` – Ansicht „Traits“: alle kaufbaren Eigenschaften; oben die eigenen (trait-panel.js).
@@ -63,9 +67,10 @@
 - `link-dialog.js` – Dialog „Mit Twitch verbinden“: Code holen, im Chat bestätigen lassen (!link CODE), auf die Bestätigung warten.
 - `notices.js` – Hinweise zum eigenen Kolonisten: Zustandswechsel (niedergestreckt …) und erfüllte Wünsche, auf Wunsch auch als Browser-Benachrichtigung.
 - `open-keys.js` – Aufgeklappte <details data-okey="…"> merken, damit sie das Neuzeichnen (morph) überstehen.
+- `pawn-tile.js` – Kachel eines Kolonisten (Reiter „Kolonie“) und die Kolonisten-Reihe auf der Startseite.
 - `poll.js` – Wiederkehrende Abfragen (live.poll): je Pfad nur eine Anfrage, auch wenn mehrere Ansichten dasselbe wollen.
 - `social.js` – Gespräche unter Kolonisten als Zeile „Porträt – Symbol – Porträt“ (Erlebnisse und Ereignisse).
-- `strip.js` – Live-Leiste ganz oben: Kolonie, Tag/Wetter/Zustände, Kolonisten-Porträts, Verbinden bzw. Münzstand.
+- `strip.js` – Live-Leiste ganz oben: Kolonie, Tag/Wetter/Zustände, Verbinden bzw. Münzstand; dazu die Kolonisten-Porträts unter den Reitern.
 - `timeline.js` – Zeitleiste (Geschichte, Kampflog): Farbpunkt + Symbol nach Schlüsselwörtern, ein Satz, Rest antippbar.
 - `ui.js` – HTML-Bausteine der Live-Ansichten: Entschärfen, Balken, Abschnitte, Unterreiter, Zeitangaben.
 - `vote.js` – Abstimmungs-Kärtchen (RICS Voting / eigene Frage des Streamers): schwebt auf jedem Reiter, solange eine Abstimmung läuft.
@@ -102,7 +107,7 @@
 - `load.js` – Daten nachladen für einzelne Bereiche: einmalig (loadStatic) oder laufend aus /api/log/<id> (pollLog).
 - `log.js` – Bereich „Erlebnisse“: Unterhaltungen und Kampflog.
 - `mood.js` – Bereich „Stimmung“: Skala mit Zusammenbruch-Grenzen, Gedanken wie im Stimmungs-Reiter des Spiels.
-- `opinion.js` – „Mag dich“: was ein fremder Kolonist über den eigenen denkt und umgekehrt, im Kopf des Blocks „Mit <Name> …“.
+- `opinion.js` – „Mag dich“: was fremde Kolonisten über den eigenen denken – im Block „Mit <Name> …“ (beide Richtungen) und klein an den Kacheln.
 - `origin.js` – Bereich „Herkunft“: Kindheit, Erwachsenenleben, Aufenthalt.
 - `overview.js` – Bereich „Überblick“: Bedürfnisse, beste Fähigkeiten, Eigenschaften, gebundene Tiere.
 - `psycasts.js` – Bereich „Psycasts“ (Vanilla Psycasts Expanded): Pfade ("Stile") mit ihren Psycasts je Stufe; gelernt / lernbar / gesperrt.

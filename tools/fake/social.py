@@ -10,7 +10,7 @@ RELATIONS = {
              rel("Eddi Brandt", "eddi_tv", ["Bruder"], 20, 15),
              rel("Jonas Krag", None, ["Ex-Partner"], -40, -55),
              rel("Olaf Aldemar", None, ["Vater"], 0, 0, dead=True),
-             rel("Mira Voss", "mira_spielt", [], 35, -10),
+             rel("Mira Voss", "mira_spielt", [], 35, 30),
              rel("Sven Reiter", None, [], -25, -30),
              rel("Pia Lund", None, [], 12, 4),
              rel("Tom Berg", None, [], 48, 40),
