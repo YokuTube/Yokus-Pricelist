@@ -277,7 +277,7 @@ test('Kurzer Aussetzer trennt nicht, langer schon', {}, async ({ page, net, open
 });
 test('Feedback: Text bleibt beim Verbindungswechsel', {}, async ({ page, open }) => {
   await open('#/start', true); await page.waitForSelector('.live-strip:not([hidden])');
-  await page.click('.fb-open'); await page.fill('.fb-text', 'Mein langer Text');
+  await page.click('.fb-link[data-feedback]'); await page.fill('.fb-text', 'Mein langer Text');
   await page.evaluate(async () => { (await import('/assets/js/live/http.js')).emit('change'); });
   expect(await page.inputValue('.fb-text') === 'Mein langer Text', 'Text noch da');
   await page.click('.fb-send'); await page.waitForSelector('.fb-panel', { state: 'detached' });

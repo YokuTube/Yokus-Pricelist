@@ -10,7 +10,6 @@ import { initLiveUi } from './live/init.js';
 import { setPriceData } from './live/buy.js';
 import { initCooldowns, setCooldownData } from './live/cooldowns.js';
 import { syncStreamDock, openStreamBar } from './stream/bar.js';
-import { initStreamMenu } from './stream/menu.js';
 import { initTabs, renderTabs, currentTab, wantedTab, isLiveTab } from './tabs.js';
 import { initTheme } from './theme.js';
 import { initChat, renderSlot, offerSend, handleSlotClick } from './chat.js';
@@ -68,7 +67,7 @@ function renderView() {
 function showUpdated() {
   const d = new Date(DATA.meta?.updatedAt || NaN);
   if (isNaN(d)) return;
-  document.getElementById('updated').innerHTML = `Stand<br>${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+  document.getElementById('updated').textContent = `Preise vom ${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
 /** Befehl-Knöpfe [data-copy]: kopieren – oder senden, falls der Zuschauer sich mit Twitch verbunden hat. */
@@ -117,7 +116,6 @@ async function boot() {
     if (isLiveTab(wantedTab()) || isLiveTab(shownTab)) renderView(); else { renderTabs(DATA); syncStreamDock(); }
   });
   live.initLive();
-  initStreamMenu(syncStreamDock);
 
   [DATA] = await Promise.all([loadAll(), loadChatConfig()]);
   DATA.news = newsOf(DATA.changes);

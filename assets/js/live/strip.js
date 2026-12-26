@@ -1,4 +1,4 @@
-// Live-Leiste unter dem Kopf: Kolonie, Tag/Wetter/Zustände, Kolonisten-Porträts, Verbinden bzw. Münzstand.
+// Live-Leiste ganz oben: Kolonie, Tag/Wetter/Zustände, Kolonisten-Porträts, Verbinden bzw. Münzstand.
 import { morph } from '../core/dom.js';
 import * as live from './api.js';
 import { esc, clamp, tone, STATE_BADGE } from './ui.js';
@@ -71,14 +71,11 @@ function renderStrip() {
 }
 
 export function initStrip() {
-  const header = document.querySelector('.site-header');
-  if (!header) return;
   strip = document.createElement('div');
   strip.className = 'live-strip';
   strip.hidden = true;
   // Die Leiste scrollt mit der Seite weg; nur die Reiterzeile klebt (Handy: wenig Platz)
-  const tabsBar = document.querySelector('.tabs-bar');
-  if (tabsBar) tabsBar.before(strip); else header.appendChild(strip);
+  document.querySelector('.tabs-bar').before(strip);
   live.on('change', renderStrip);
   live.on('me', (e) => {
     if ((e.detail?.displayName || null) !== stripName && live.isLinked()) renderStrip();

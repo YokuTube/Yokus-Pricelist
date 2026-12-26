@@ -18,7 +18,7 @@ Antworte auf Deutsch. Öffentliche Preislisten-/Befehlsseite für Andreas' RICS-
 | Karte | `assets/js/map/` | `map.css` |
 | Twitch-Stream und -Chat | `assets/js/stream/` | `stream.css` |
 | Reiter anlegen/umbenennen | `assets/js/tabs.js` | `base.css` |
-| Farben, Knöpfe, Karten, Kopf | – | `base.css` |
+| Farben, Knöpfe, Karten, Fußzeile | – | `base.css` |
 | Texte zu Befehlen/Events | `data/commands.json`, `data/event-notes.json` | – |
 
 ## Nach jeder Änderung
@@ -43,7 +43,7 @@ node tools/test.mjs             Bedientests im Browser mit simulierter Live-Mod 
 - Twitch-Senden ist **bewusst aus** (`data/site-config.json` leer) – nicht ohne Rückfrage einschalten.
 - Branch `live` schreibt die Mod per force push (`live.json` = Adresse der Schnittstelle) – **nicht** in `main` mergen, nicht löschen.
 - `.ps1`-Dateien nur mit ASCII-Zeichen (Windows PowerShell 5.1 liest BOM-loses UTF-8 falsch).
-- **Wenig Text, wenig Platz** (Nutzerwunsch): keine erklärenden Füll- oder Werbesätze („Was du hier machen kannst …“), Überschrift reicht. Kein eigener Abschnitt oder Reiter für etwas, das meistens leer oder unverändert ist – solche Infos als kleine Plakette am vorhandenen Eintrag zeigen.
+- **Wenig Text, wenig Platz** (Nutzerwunsch): Die Seite ist für Zuschauer, die sie schon kennen – keine Titelzeile, kein Logo, keine Begrüßung; keine erklärenden Füll- oder Werbesätze („Was du hier machen kannst …“), Überschrift reicht. Kein eigener Abschnitt oder Reiter für etwas, das meistens leer oder unverändert ist – solche Infos als kleine Plakette am vorhandenen Eintrag zeigen.
 - **Nichts erfinden:** Texte zu Events, Items und Befehlen nur aus echten Spieldaten oder vom Nutzer. Fehlt eine Beschreibung, bleibt sie leer.
 - Handy zuerst, möglichst mit laufendem Mini-Stream (Nutzerwunsch; eigene Aufnahme bei 390 × 844 mit „Stream klein“ ansehen): 44-px-Ziele, keine Querscroll-Seiten, Filter am Handy eingeklappt.
 - **Sicherheit:** Fremdtext (Spiel, Zuschauer, Mods) nie roh in HTML: `esc()` aus `core/html.js`, im Live-Teil `esc()` aus `live/ui.js`. `index.html` erlaubt per Content-Security-Policy nur eigene Skripte – keine Inline-Skripte und kein `onclick="…"`; neue fremde Adressen (z. B. iframes) dort eintragen.

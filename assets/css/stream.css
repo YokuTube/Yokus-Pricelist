@@ -1,19 +1,5 @@
-/* Stream-Leiste und Stream-Menü (assets/js/stream). */
+/* Stream-Leiste (assets/js/stream). */
 
-/* ---------- Menü am Knopf „Stream“ im Kopf ---------- */
-.stream-menu { position: relative; }
-
-/* Kopf ist eigene Ebene (z-index 1) – Reiterleiste (20) und Stream (15/30) lägen sonst über dem Menü. Nur solange es offen ist anheben. */
-.site-header:has(.stream-panel:not([hidden])) { z-index: 55; }
-.stream-panel {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; min-width: 200px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 10px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
-}
-.stream-panel label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
-.stream-panel input { width: 20px; height: 20px; accent-color: var(--accent); }
-.stream-panel-title { margin: 0 0 4px; font-family: var(--head-font); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.stream-panel-note { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
 body.stream-bottom .duel-strip { bottom: var(--bot-h); }
 
 /* Nichts darf das Stream-/Chat-iframe überdecken: Streifen weicht der Spalte aus, Zähler-Plaketten liegen im Fluss, Leisten schneiden ab */
@@ -131,7 +117,6 @@ body.stream-side-right.stream-beside .duel-strip { right: calc(var(--side-w) + v
   body.stream-mini .vp-w { display: none; }
   body.stream-mini .vote-pill { padding: 6px 9px; gap: 4px; }
   body.stream-mini .to-top, body.stream-mini .toast { bottom: calc(var(--mini-b) + 6px); }
-  .stream-menu { display: none; }   /* dieselben Schalter stehen in der aufgeklappten Leiste */
 }
 @media (max-width: 640px) {
   /* Kaufen und Bestätigen: Dialog über dem kleinen Fenster, der Stream bleibt sichtbar */

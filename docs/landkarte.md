@@ -65,7 +65,7 @@
 - `open-keys.js` – Aufgeklappte <details data-okey="…"> merken, damit sie das Neuzeichnen (morph) überstehen.
 - `poll.js` – Wiederkehrende Abfragen (live.poll): je Pfad nur eine Anfrage, auch wenn mehrere Ansichten dasselbe wollen.
 - `social.js` – Gespräche unter Kolonisten als Zeile „Porträt – Symbol – Porträt“ (Erlebnisse und Ereignisse).
-- `strip.js` – Live-Leiste unter dem Kopf: Kolonie, Tag/Wetter/Zustände, Kolonisten-Porträts, Verbinden bzw. Münzstand.
+- `strip.js` – Live-Leiste ganz oben: Kolonie, Tag/Wetter/Zustände, Kolonisten-Porträts, Verbinden bzw. Münzstand.
 - `timeline.js` – Zeitleiste (Geschichte, Kampflog): Farbpunkt + Symbol nach Schlüsselwörtern, ein Satz, Rest antippbar.
 - `ui.js` – HTML-Bausteine der Live-Ansichten: Entschärfen, Balken, Abschnitte, Unterreiter, Zeitangaben.
 - `vote.js` – Abstimmungs-Kärtchen (RICS Voting / eigene Frage des Streamers): schwebt auf jedem Reiter, solange eine Abstimmung läuft.
@@ -134,7 +134,6 @@
 
 - `bar.js` – Stream-Leiste: Twitch-Player und -Chat eingebettet (offizielle Twitch-Einbettung, keine App nötig), auf allen Reitern gleich.
 - `layout.js` – Stream-Leiste: Lage und Größe. Ändert nur Klassen und CSS-Variablen – die iframes bleiben unberührt (sonst laden sie neu).
-- `menu.js` – Kleines Einstellungsfeld am Knopf „Stream“ im Kopf: Stream und Chat ein-/ausschalten.
 - `prefs.js` – Stream-Leiste: Kanal und gemerkte Einstellungen (localStorage „ys-stream“).
 - `resize.js` – Stream-Leiste: die drei Ziehgriffe (Spaltenbreite bzw. Leistenhöhe, Grenze Video|Chat waagerecht und senkrecht).
 
@@ -149,7 +148,7 @@
 - `game.css` – Spiel und Gedenken: Übersicht, Zustände, Forschung, Vorräte, Fraktionen, Koloniewert (assets/js/live/game, views/game.js, views/memorial.js).
 - `events.css` – Ereignisse, Gespräche, Zeitleiste (assets/js/live/views/events.js, social.js, timeline.js).
 - `feedback.css` – Feedback-Fenster (assets/js/feedback.js).
-- `stream.css` – Stream-Leiste und Stream-Menü (assets/js/stream).
+- `stream.css` – Stream-Leiste (assets/js/stream).
 - `cooldowns.css` – Abklingzeiten (assets/js/live/cooldowns.js): gesperrte Knöpfe, Plakette auf der Karte, Banner, Chips
 - `map.css` – Karte: Fläche, Filter, Infokarte, Legende (assets/js/map).
 

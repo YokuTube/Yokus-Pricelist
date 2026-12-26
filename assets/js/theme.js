@@ -9,8 +9,7 @@ function apply(light) {
   else delete document.documentElement.dataset.theme;
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   const btn = document.getElementById('theme-toggle');
-  btn.textContent = light ? 'Dunkel' : 'Hell';
-  btn.setAttribute('aria-label', light ? 'Dunkel: zum dunklen Design wechseln' : 'Hell: zum hellen Design wechseln');
+  btn.textContent = light ? '🌙 Dunkles Design' : '☀️ Helles Design';
 }
 
 export function initTheme() {

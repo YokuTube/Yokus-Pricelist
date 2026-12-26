@@ -1,7 +1,6 @@
 /* Feedback-Fenster (assets/js/feedback.js). */
 
-.fb-open { font-size: 1.05rem; padding: 0; width: 44px; }
-.fb-link { background: none; border: 0; padding: 10px 6px; margin-left: 6px; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline dotted; min-height: 44px; }
+.fb-link { background: none; border: 0; padding: 10px 0; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline dotted; min-height: 44px; }
 .fb-link:hover { color: var(--text); }
 .fb-panel { position: fixed; z-index: 60; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; box-sizing: border-box;
   background: var(--surface); color: var(--text); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: var(--radius);
@@ -22,5 +21,5 @@
 .fb-send { min-height: 44px; border-radius: var(--radius); border: 0; background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 700; cursor: pointer; }
 .fb-send:disabled { opacity: .45; cursor: not-allowed; }
 @media print {
-  .fb-panel, .fb-open, .fb-link { display: none; }
+  .fb-panel, .fb-link { display: none; }
 }

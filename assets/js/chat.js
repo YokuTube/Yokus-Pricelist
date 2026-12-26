@@ -107,7 +107,7 @@ async function send(text) {
 
 // ---------- Oberfläche ----------
 
-/** Kleiner, unauffälliger Link in der Kopfzeile. */
+/** Kleiner, unauffälliger Link in der Fußzeile. */
 export function renderSlot(slot) {
   if (!slot) return;
   if (!chatEnabled()) { slot.innerHTML = ''; return; }

@@ -128,7 +128,6 @@
   <link rel="modulepreload" href="assets/js/shop/traits.js">
   <link rel="modulepreload" href="assets/js/stream/bar.js">
   <link rel="modulepreload" href="assets/js/stream/layout.js">
-  <link rel="modulepreload" href="assets/js/stream/menu.js">
   <link rel="modulepreload" href="assets/js/stream/prefs.js">
   <link rel="modulepreload" href="assets/js/stream/resize.js">
   <link rel="modulepreload" href="assets/js/tabs.js">
@@ -140,28 +139,6 @@
   <link rel="modulepreload" href="assets/js/ui/symbols.js">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <div class="brand">
-        <svg class="emblem" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 3l14 5v10c0 9-6 15-14 19C12 33 6 27 6 18V8z"/>
-          <path d="M14 26l12-12M23 13l4 4M13 15c2-3 5-3 8-2"/>
-        </svg>
-        <h1>Yokus Store</h1>
-      </div>
-      <div class="header-actions">
-        <div id="chat-slot"></div>
-        <div id="updated" class="updated"></div>
-        <button type="button" class="icon-btn fb-open" data-feedback aria-label="Feedback geben" title="Feedback: Fehler melden oder Idee senden">💬</button>
-        <div class="stream-menu">
-          <button type="button" id="stream-toggle" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-controls="stream-panel" title="Stream und Chat auf der Seite ein-/ausblenden">Stream</button>
-          <div id="stream-panel" class="stream-panel" hidden></div>
-        </div>
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Hell: zum hellen Design wechseln">Hell</button>
-      </div>
-    </div>
-  </header>
-
   <div class="tabs-bar">
     <div class="wrap">
       <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
@@ -196,16 +173,22 @@
   </div>
 
   <main>
+    <h1 class="sr-only">Yokus Store</h1>
     <div class="wrap" id="view"><div class="empty">Lade …</div></div>
     <p class="sr-only" id="view-status" role="status"></p>
   </main>
 
   <footer>
     <div class="wrap">
+      <div class="foot-row">
+        <button type="button" class="fb-link" data-feedback>💬 Feedback</button>
+        <button type="button" class="fb-link" id="theme-toggle">☀️ Helles Design</button>
+        <span id="updated"></span>
+        <span id="chat-slot"></span>
+      </div>
       Daten aus dem Spiel (RICS). Alle Preise in Coins. Mehr zu den Befehlen im
       <a href="https://github.com/ekudram/-cap-RimworldInteractiveChatServices/wiki/Commands" target="_blank" rel="noopener">RICS-Wiki</a>.
       Fan-Seite zu <em>RimWorld</em>, nicht mit Ludeon Studios verbunden.
-      <button type="button" class="fb-link" data-feedback>💬 Feedback</button>
     </div>
   </footer>
 
