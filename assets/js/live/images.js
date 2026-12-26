@@ -51,12 +51,19 @@ const placeholder = (img, tag, cls, text) => {
   ph.textContent = text;
   img.replaceWith(ph);
 };
+/** Spielsymbole gibt es unter zwei Adressen: Scheitert /api/animalimg/, einmal /api/img/ versuchen. true = neuer Versuch läuft. */
+const tryOtherUrl = (img) => {
+  const src = img.getAttribute('src') || '';
+  if (!src.includes('/api/animalimg/')) return false;
+  img.src = src.replace('/api/animalimg/', '/api/img/');
+  return true;
+};
 // Attribut am <img> -> was bei einem Ladefehler passiert
 const FALLBACK = {
-  vimg: (img) => placeholder(img, 'span', (img.dataset.cls || 'vi') + ' vi-ph', img.dataset.fb || '•'),
+  vimg: (img) => tryOtherUrl(img) || placeholder(img, 'span', (img.dataset.cls || 'vi') + ' vi-ph', img.dataset.fb || '•'),
   sym: (img) => placeholder(img, 'span', img.className.replace('sym-img', 'sym-emo'), img.dataset.sym || ''),
-  geneimg: (img) => placeholder(img, 'span', 'gn-ph', img.dataset.geneimg || '?'),
-  animg: (img) => placeholder(img, 'span', 'an-ph', '🐾'),
+  geneimg: (img) => tryOtherUrl(img) || placeholder(img, 'span', 'gn-ph', img.dataset.geneimg || '?'),
+  animg: (img) => tryOtherUrl(img) || placeholder(img, 'span', 'an-ph', '🐾'),
   evimg: (img) => { badEvImgs.add(img.getAttribute('src')); img.closest('.np-fig')?.remove(); },   // Zeitungsbild fehlt: einfach weglassen
   portrait: (img) => { badPortraits.set(img.getAttribute('src'), Date.now()); placeholder(img, 'div', img.className.replace('portrait', 'portrait ph'), img.dataset.initial || '?'); },
 };

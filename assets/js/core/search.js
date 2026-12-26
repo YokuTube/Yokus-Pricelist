@@ -30,7 +30,9 @@ export function makeMatcher(query) {
   for (const suf of ['en', 'er', 'st', 'e', 'n', 't']) {
     if (q.endsWith(suf) && q.length - suf.length >= 4) { terms.add(q.slice(0, -suf.length)); break; }
   }
-  for (const [stem, extra] of Object.entries(SYN)) if (q.includes(stem) || (q.length >= 3 && stem.startsWith(q))) extra.forEach((x) => terms.add(x));
+  // Sehr kurze Stämme (gen, tot) zählen nur am Wortanfang, sonst fände „regen“ auch Gene
+  const hits = (stem) => (stem.length > 3 ? q.includes(stem) : q.split(' ').some((w) => w.startsWith(stem)));
+  for (const [stem, extra] of Object.entries(SYN)) if (hits(stem) || (q.length >= 3 && stem.startsWith(q))) extra.forEach((x) => terms.add(x));
   const list = [...terms];
   return (hay) => { const h = String(hay).toLowerCase(); return list.some((t) => h.includes(t)); };
 }

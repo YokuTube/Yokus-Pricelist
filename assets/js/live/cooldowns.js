@@ -101,7 +101,7 @@ function lockTitle(locks) {
 
 // ---------- DOM ----------
 function parseCopy(text) {
-  const m = /^!?([A-Za-z]+)\s*(.*)$/.exec(String(text || '').trim());
+  const m = /^[^A-Za-z0-9]?([A-Za-z]+)\s*(.*)$/.exec(String(text || '').trim());
   return m ? { cmd: m[1].toLowerCase(), args: m[2] } : null;
 }
 
@@ -110,7 +110,7 @@ const CARD = '.ev-card, .item-detail, .show-item';
 function setBlocked(btn, locks) {
   if (locks.length) {
     const w = worst(locks);
-    if (!btn.classList.contains('cd-block')) btn.dataset.cdWasDisabled = btn.disabled ? '1' : '';
+    if (!btn.classList.contains('cd-block')) { btn.dataset.cdWasDisabled = btn.disabled ? '1' : ''; btn.dataset.cdTitle = btn.title; }
     btn.classList.add('cd-block');
     if (btn.dataset.cdText !== lockText(w, true)) btn.dataset.cdText = lockText(w, true);
     btn.disabled = true;
@@ -123,8 +123,8 @@ function setBlocked(btn, locks) {
     btn.removeAttribute('aria-disabled');
     if (!btn.dataset.cdWasDisabled) btn.disabled = false;
     delete btn.dataset.cdWasDisabled;
-    if (btn.dataset.liveBuy !== undefined) btn.title = `${btn.dataset.liveBuy} sofort ausführen`;
-    else btn.removeAttribute('title');
+    btn.title = btn.dataset.cdTitle || '';
+    delete btn.dataset.cdTitle;
   }
 }
 
@@ -210,7 +210,7 @@ function bannerFor(view) {
   if (g && live.isLive()) {
     const push = (e, label) => {
       const left = remaining(e, G.t0);
-      if (left > 0) rows.push(`<li><b>${esc(label)}</b> – ${esc(lockText({ scope: 'all', left, unit: e.unit }))}${e.max ? ` <span class="small">(${e.used} von ${e.max} im Zeitraum)</span>` : ''}</li>`);
+      if (left > 0) rows.push(`<li><b>${esc(label)}</b> – ${esc(lockText({ scope: 'all', left, unit: e.unit }))}${e.max ? ` <span class="small">(${esc(e.used)} von ${esc(e.max)} im Zeitraum)</span>` : ''}</li>`);
     };
     if (page === 'events' || page === 'wetter') {
       if (g.eventsAll) push(g.eventsAll, 'Alle Events & Wetter gesperrt');

@@ -1,6 +1,7 @@
 // Ansichten „Events“ und „Wetter“ (gleiche Karten, gleicher Filter nach Wirkung).
 import { esc, rich, plain, cap, days } from '../core/html.js';
 import { debounce } from '../core/dom.js';
+import { makeMatcher } from '../core/search.js';
 import { cmdBtn } from '../ui/buttons.js';
 import { coin, clock, kar, karSym } from '../ui/symbols.js';
 import { eventPic, weatherPic } from '../ui/event-pics.js';
@@ -86,9 +87,9 @@ export function eventsView(data) {
     let karma = '';
     const show = pagedList($('#e-list'), $('#e-count'), (e) => eventCard(e, 'event'), 'Nichts gefunden. Probier einen anderen Suchbegriff oder Filter.');
     const apply = () => {
-      const q = norm($('#e-search').value), type = $('#e-type').value, mod = $('#e-mod').value, sort = $('#e-sort').value;
+      const q = norm($('#e-search').value), type = $('#e-type').value, mod = $('#e-mod').value, sort = $('#e-sort').value, m = makeMatcher(q);
       const list = ev.filter((e) => (!karma || e.karma === karma) && (!type || e.type === type) && (!mod || e.mod === mod) &&
-        (!q || norm(`${e.label} ${e.de} ${e.defName} ${e.text} ${e.mod}`).includes(q)));
+        m(`${plain(e.label)} ${e.de} ${e.defName} ${e.text} ${e.mod}`));
       list.sort(sort === 'name' ? (a, b) => plain(a.label).localeCompare(plain(b.label), 'de')
         : sort === 'price-desc' ? (a, b) => b.cost - a.cost || plain(a.label).localeCompare(plain(b.label), 'de')
           : (a, b) => a.cost - b.cost || plain(a.label).localeCompare(plain(b.label), 'de'));
@@ -124,8 +125,8 @@ export function weatherView(data) {
     let karma = '';
     const show = pagedList($('#w-list'), $('#w-count'), (e) => eventCard({ ...e, type: 'weather', cooldownDays: 0, de: '' }, 'weather'), 'Nichts gefunden.');
     const apply = () => {
-      const q = norm($('#w-search').value), mod = $('#w-mod').value;
-      show(w.filter((e) => (!karma || e.karma === karma) && (!mod || e.mod === mod) && (!q || norm(`${e.label} ${e.defName} ${e.text}`).includes(q)))
+      const q = norm($('#w-search').value), mod = $('#w-mod').value, m = makeMatcher(q);
+      show(w.filter((e) => (!karma || e.karma === karma) && (!mod || e.mod === mod) && m(`${plain(e.label)} ${e.defName} ${e.text}`))
         .sort((a, b) => a.cost - b.cost || plain(a.label).localeCompare(plain(b.label), 'de')));
     };
     takeQuery($('#w-search'));

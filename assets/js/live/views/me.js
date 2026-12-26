@@ -5,7 +5,7 @@ import { cmdBtn } from '../../ui/buttons.js';
 import * as live from '../api.js';
 import { esc } from '../ui.js';
 import { coinsHtml, rateHtml, rateTitle } from '../coins.js';
-import { characterHtml, mountCharacter } from '../character/view.js';
+import { mountCharacter } from '../character/view.js';
 
 const connectCard = () => `<div class="card live-card">
   <h2>Verbinde dich mit deinem Twitch-Namen</h2>
@@ -41,7 +41,7 @@ export function ichView() {
         <div class="cmd-row">${cmdBtn(live.prefix() + 'join')}</div>
         <p class="small" style="margin:12px 0 0"><a href="#/befehle">Alle Befehle ansehen</a></p></div>`;
       morph(host, `${walletHtml(me)}
-        <div id="ich-char" style="margin-top:14px">${me.pawn ? characterHtml(me.pawn) : noPawn}</div>
+        ${me.pawn ? '<div id="ich-char" data-key="pawn" data-morph-keep style="margin-top:14px"></div>' : `<div data-key="kein" style="margin-top:14px">${noPawn}</div>`}
         <p class="ich-foot small muted">Verbunden als <b>${esc(me.displayName || me.user)}</b> · <button type="button" class="linklike" data-live="logout">Abmelden</button></p>`);
       if (me.pawn) mountCharacter(host.querySelector('#ich-char'), me.pawn);
     };

@@ -1,6 +1,7 @@
-"""Schnellprüfung des Projekts - vor jedem Commit ausführen (nur Python-Standardbibliothek, ändert nichts).
+"""Schnellprüfung des Projekts - vor jedem Commit ausführen (nur Python-Standardbibliothek).
 
-Start:  python tools/check.py
+Start:  python tools/check.py          (prüfen)
+        python tools/check.py --fix    (zusätzlich die modulepreload-Liste in index.html neu schreiben)
 
 Prüft: JS-Importe (Datei und Name vorhanden, unbenutzte Importe/Exporte, Ringe), Dateigrößen, JSON-Dateien,
 Verweise in index.html, die Datei-Landkarte (docs/landkarte.md) und dass keine fremden Dateien in data/ liegen.
@@ -115,7 +116,8 @@ while todo:
     if p not in reach:
         reach.add(p)
         todo += deps[p]
-errors += [f'{rel(p)}: wird von main.js aus nicht geladen' for p in mods if p not in reach]
+html = read(os.path.join(ROOT, 'index.html'))
+errors += [f'{rel(p)}: wird von main.js aus nicht geladen' for p in mods if p not in reach and f'src="{rel(p)}"' not in html]
 
 # ---------- Größe ----------
 for folder, ext in (('assets/js', '.js'), ('assets/css', '.css')):
@@ -125,9 +127,21 @@ for folder, ext in (('assets/js', '.js'), ('assets/css', '.css')):
             errors.append(f'{rel(p)}: {n} Zeilen (höchstens {limit}) - nach Thema aufteilen')
 
 # ---------- index.html ----------
-html = read(os.path.join(ROOT, 'index.html'))
 linked = re.findall(r'(?:href|src)="(assets/[^"]+)"', html)
 errors += [f'index.html: {x} fehlt' for x in linked if not os.path.exists(os.path.join(ROOT, x))]
+# Alle Module gleich zu Beginn anfordern (sonst findet der Browser sie erst Ebene für Ebene)
+BLOCK = re.compile(r'(  <!-- modulepreload[^\n]*-->\n)((?:  <link rel="modulepreload"[^\n]*\n)*)')
+want = ''.join(f'  <link rel="modulepreload" href="{x}">\n' for x in sorted(rel(p) for p in reach if p != main))
+found = BLOCK.search(html)
+if not found:
+    errors.append('index.html: Block "modulepreload" fehlt')
+elif found.group(2) != want:
+    if '--fix' in sys.argv:
+        with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(html[:found.start(2)] + want + html[found.end(2):])
+        print('index.html: modulepreload-Liste aktualisiert')
+    else:
+        errors.append('index.html: modulepreload-Liste ist veraltet - python tools/check.py --fix')
 errors += [f'{rel(p)}: in index.html nicht eingebunden' for p in walk('assets/css', '.css') if rel(p) not in linked]
 
 # ---------- Daten ----------

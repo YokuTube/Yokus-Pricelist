@@ -3,6 +3,7 @@
 // eventPic()/weatherPic() liefern HTML; danach pics.fillAll(host) aufrufen (macht main.js/pager/Abstimmung).
 import { esc } from '../core/html.js';
 import { hasStaticPic } from './pics.js';
+import { kar } from './symbols.js';
 
 // Werte der Tabelle sind ThingDef-Namen (-> t_<Def>) oder schon fertige Schlüssel wie x_Baseliner (Xenotyp-Symbol)
 const full = (d) => (/^(x|r|tr)_/.test(d) ? d : 't_' + d);
@@ -123,9 +124,8 @@ function weEmoji(defName, name, text) {
   return null;
 }
 
-const KCLS = { Good: 'good', Neutral: 'neutral', Bad: 'bad', Doom: 'doom' };
 function wrap(kind, karma, emo, key, size, label) {
-  const k = KCLS[karma] || 'neutral';
+  const k = kar(karma).cls;
   const data = key ? ` data-pickey="${esc(full(key))}" data-pcls="evp-img" data-psize="${Math.round(size * 0.78)}"` : '';
   return `<span class="evp evp-${kind} k-${k}${key ? ' has-pic' : ''}" style="--evp:${size}px" role="img" aria-label="${esc(label || '')}"${data}><i class="evp-emo" aria-hidden="true">${emo}</i></span>`;
 }

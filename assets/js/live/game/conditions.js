@@ -64,7 +64,7 @@ export function conditionsHtml(list) {
     const open = openCond.has(key);
     return `<li class="cd cd-${tn}"><button type="button" class="cd-btn" data-cond="${esc(key)}" aria-expanded="${open}">
       <span class="cd-ico" aria-hidden="true">${condIcon(c)}</span>
-      <span class="cd-main"><span class="cd-name">${esc(c.label)}</span>${pct != null ? bar(pct, tn === 'good' ? 'good' : tn === 'bad' ? 'low' : 'acc') : ''}</span>
+      <span class="cd-main"><span class="cd-name">${esc(c.label)}</span>${pct != null ? bar(pct, tn === 'good' ? 'good' : tn === 'bad' ? 'low' : 'acc', 'Restdauer') : ''}</span>
       <span class="cd-left">${esc(c.left)}</span>
       <span class="cd-tone" aria-hidden="true">${tn === 'good' ? '▲' : tn === 'bad' ? '▼' : ''}</span></button>
       ${open && c.desc ? `<p class="trait-desc">${esc(c.desc)}</p>` : ''}</li>`;

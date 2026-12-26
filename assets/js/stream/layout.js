@@ -5,7 +5,7 @@ import { getStreamPrefs } from './prefs.js';
 const root = document.documentElement;
 const SIDE_MIN_VIEW = 1200;                                       // darunter gibt es kein Links/Rechts
 const SIDE_MIN_W = 320, CHAT_MIN_W = 260, BOTTOM_MIN_H = 160;
-export const VIDEO_MIN_H = 90;
+const VIDEO_MIN_H = 90;
 export const SIDE_DEFAULT_W = 440, CHAT_DEFAULT_W = 340;          // Chat-Spalte, wenn der Chat neben dem Video steht
 export const bottomDefaultH = () => window.innerHeight * (window.innerWidth < 700 ? 0.6 : 0.38);   // Handy: Video + Chat übereinander brauchen mehr Höhe
 
@@ -18,7 +18,7 @@ export const chatWidth = () => cssPx('--chat-w', CHAT_DEFAULT_W);
 export const bottomHeight = () => cssPx('--bot-h', 300);
 const chatBeside = () => hasBodyClass('stream-beside');
 /** Breite, die der Chat neben dem Video von der Spalte wegnimmt. */
-export const besideWidth = () => (chatBeside() ? chatWidth() : 0);
+const besideWidth = () => (chatBeside() ? chatWidth() : 0);
 
 const clampBottom = (h) => Math.min(Math.floor(window.innerHeight * 0.75), Math.max(BOTTOM_MIN_H, Math.round(h)));
 const clampChat = (w) => Math.min(Math.max(CHAT_MIN_W, Math.floor(window.innerWidth * 0.4)), Math.max(CHAT_MIN_W, Math.round(w)));

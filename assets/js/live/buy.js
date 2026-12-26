@@ -111,7 +111,7 @@ async function buyNow(btn) {
 }
 
 /** Neben jeden per Knopf erlaubten Befehl einen Knopf „Sofort kaufen/auslösen“ setzen (nur live + verknüpft). */
-export function markBuyable() {
+function markBuyable() {
   const on = live.isLinked() && live.isLive();
   const coins = live.getMe()?.coins;
   document.querySelectorAll('#view [data-copy]').forEach((b) => {
@@ -135,7 +135,8 @@ export function markBuyable() {
       if (!nb.disabled || !nb.textContent.includes('Läuft')) nb.innerHTML = html;
     }
     nb.classList.toggle('poor', poor);
-    nb.title = poor ? 'Dafür reichen deine Münzen gerade nicht' : `${b.dataset.copy} sofort ausführen`;
+    const title = poor ? 'Dafür reichen deine Münzen gerade nicht' : `${b.dataset.copy} sofort ausführen`;
+    if (nb.classList.contains('cd-block')) nb.dataset.cdTitle = title; else nb.title = title;   // gesperrt: Titel gehört gerade cooldowns.js
   });
   document.querySelectorAll('#view [data-live-buy]').forEach((nb) => {
     if (!on || !nb.previousElementSibling?.matches?.('[data-copy]')) nb.remove();

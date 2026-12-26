@@ -17,12 +17,13 @@ export function agoShort(s) {
     .replace(/\bQuadrums?\b/g, 'Q').replace(/\bJahren?\b/g, 'J').replace(/\bMonaten?\b/g, 'Mon').replace(/\bSekunden?\b/g, 's').trim();
 }
 
-export function bar(pct, tn) {
+/** Balken 0–100. tn = good|mid|low|acc (sonst nach Wert), label für Vorleseprogramme. */
+export function bar(pct, tn, label = 'Anteil') {
   const p = clamp(pct);
-  return `<span class="lbar ${tn || tone(p)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i></span>`;
+  return `<span class="lbar ${tn || tone(p)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="${esc(label)}"><i style="width:${p}%"></i></span>`;
 }
 export function barRow(label, pct, text, tn, cls = '') {
-  return `<div class="brow ${cls}"><span class="bl">${esc(label)}</span>${bar(pct, tn)}<span class="bv">${esc(text ?? Math.round(Number.isFinite(Number(pct)) ? Number(pct) : 0) + ' %')}</span></div>`;
+  return `<div class="brow ${cls}"><span class="bl">${esc(label)}</span>${bar(pct, tn, label)}<span class="bv">${esc(text ?? Math.round(Number.isFinite(Number(pct)) ? Number(pct) : 0) + ' %')}</span></div>`;
 }
 
 export const section = (title, inner) => `<section class="ch-sec"><h4>${esc(title)}</h4>${inner}</section>`;

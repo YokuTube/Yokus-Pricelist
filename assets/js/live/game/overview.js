@@ -49,7 +49,7 @@ export function goalsHtml(goals) {
     return `<li class="gc2${g.done ? ' done' : ''}">
       <div class="gc2-top"><b class="gc2-title">${esc(g.title)}</b>${g.done ? '<span class="badge good">✔ Geschafft</span>' : `<span class="gc2-pct">${Math.round(Math.min(100, pct))} %</span>`}</div>
       ${g.what ? `<div class="small muted">${esc(g.what)}</div>` : ''}
-      <div class="gc2-bar">${bar(pct, g.done ? 'good' : 'acc')}<span class="gc-num">${fmt(cur)} / ${fmt(tgt)}</span></div>
+      <div class="gc2-bar">${bar(pct, g.done ? 'good' : 'acc', g.title)}<span class="gc-num">${fmt(cur)} / ${fmt(tgt)}</span></div>
       <div class="gc2-foot">${g.reward != null && g.reward !== '' ? `<span class="gc2-reward" title="Belohnung"><span aria-hidden="true">🎁</span> ${val(g.reward)}</span>` : '<span></span>'}
         ${top ? `<ol class="gc-top3" aria-label="Beste Beiträge">${top}</ol>` : ''}</div>
     </li>`;
@@ -64,7 +64,7 @@ export function stockHtml(s) {
   const warn = tn === 'low' ? '<span class="sf-warn" aria-hidden="true">⚠</span>' : '';
   const food = `<div class="stock-food2 ${tn}"><span class="sf-ico" aria-hidden="true">🍲</span>
     <div class="sf-main"><div class="sf-top"><b>${num1(left)} ${left === 1 ? 'Tag' : 'Tage'}</b><span class="small muted">Essen · Nährwert ${fmt(s.foodNutrition)}</span>${warn}</div>
-    ${bar(Math.min(100, (left / 15) * 100), tn)}</div></div>`;
+    ${bar(Math.min(100, (left / 15) * 100), tn, 'Essensvorrat')}</div></div>`;
   const tiles = (s.items || []).map((i) => `<div class="stk" title="${esc(i.label)}: ${fmt(i.count)}">${iconImg(i.img, '📦', 'stk-img', 44)}<b class="stk-n">${fmt(i.count)}</b><span class="stk-l">${esc(i.label)}</span></div>`).join('');
   return `${food}${tiles ? `<div class="stk-grid">${tiles}</div>` : '<p class="muted small" style="margin:8px 0 0">Keine Vorräte erfasst.</p>'}`;
 }

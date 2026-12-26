@@ -209,7 +209,7 @@ body:has(dialog.live-dialog[open]) { overflow: hidden; }
 .ds-time { font-size: .8rem; color: var(--muted); }
 .ds-time i { font-style: normal; }
 .ds-btn { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
-.ds-btn.yes { background: var(--good); border-color: var(--good); color: #10200a; }
+.ds-btn.yes { background: var(--good); border-color: var(--good); color: var(--accent-text); }
 .ds-btn.no { border-color: var(--doom); color: var(--doom); }
 .ds-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ds-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in srgb, var(--doom) 25%, transparent); }

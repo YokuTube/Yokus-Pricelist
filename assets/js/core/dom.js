@@ -16,16 +16,17 @@ export function toast(msg, ms = 1800) {
 }
 
 export async function copyText(text) {
+  let ok = true;
   try {
     await navigator.clipboard.writeText(text);
-  } catch {
+  } catch {   // kein Zugriff (z. B. ohne https oder im eingebetteten Browser): alter Weg
     const ta = document.createElement('textarea');
     ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch { /* ignorieren */ }
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
     ta.remove();
   }
-  toast('Kopiert: ' + text);
+  if (ok) toast('Kopiert: ' + text); else toast('Kopieren klappt hier nicht. Bitte abtippen: ' + text, 6000);
 }
 
 export const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -67,6 +68,6 @@ function morphNode(parent, x, y) {
 }
 
 // Seitenlage des Streams: dann scrollt <body> statt des Fensters (Bildlaufleiste direkt neben dem Store, nicht neben dem Stream)
-export const scrollBox = () => (document.documentElement.classList.contains('stream-side-scroll') ? document.body : window);
+const scrollBox = () => (document.documentElement.classList.contains('stream-side-scroll') ? document.body : window);
 export const scrollTopNow = () => Math.max(window.scrollY || 0, document.body.scrollTop || 0);
 export const scrollPageTo = (opts) => scrollBox().scrollTo(opts);

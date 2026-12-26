@@ -6,38 +6,35 @@ import { catDe } from './categories.js';
 const CAT_FIX = { WoodLog: 'Rohstoffe' };
 
 const MODS_CORE = new Set(['Core', 'RimWorld']);
-export const modName = (m) => (!m || MODS_CORE.has(m) ? 'RimWorld' : m);
+const modName = (m) => (!m || MODS_CORE.has(m) ? 'RimWorld' : m);
 
-async function getJson(url, version) {
-  const u = version ? `${url}?v=${encodeURIComponent(version)}` : url;
-  const res = await fetch(u, { cache: 'no-cache' });
+const FILES = {
+  items: 'StoreItems', events: 'Incidents', weather: 'Weather', traits: 'Traits', races: 'RaceSettings', mods: 'ActiveMods',
+  cmdSettings: 'CommandSettings', cmdDocs: 'commands', notes: 'event-notes', choices: 'choices', picks: 'picks',
+  labels: 'RICSExtras_Labels',   // Namen, wie das Spiel sie anzeigt (Deutsch), Beschreibungen, Symbol-Liste
+  meta: 'meta',                  // Zeitpunkt des letzten Hochladens
+};
+
+// „no-cache“ heißt: jedes Mal beim Server nachfragen, aber nur Geändertes neu übertragen
+async function getJson(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
 
+/** Alle Daten laden und aufbereiten. Fehlt eine Datei, bleibt nur ihr Teil leer (`failed` nennt sie). */
 export async function loadAll() {
-  let meta = null;
-  try { meta = await getJson('data/meta.json'); } catch { /* optional */ }
-  const v = meta?.updatedAt || '';
-  const files = {
-    items: 'data/StoreItems.json', events: 'data/Incidents.json', weather: 'data/Weather.json',
-    traits: 'data/Traits.json', races: 'data/RaceSettings.json', mods: 'data/ActiveMods.json',
-    cmdSettings: 'data/CommandSettings.json', cmdDocs: 'data/commands.json', notes: 'data/event-notes.json',
-    choices: 'data/choices.json', picks: 'data/picks.json',
-  };
-  const out = { meta, failed: [] };
-  await Promise.all(Object.entries(files).map(async ([key, url]) => {
-    try { out[key] = await getJson(url, v); }
-    catch (e) { console.warn('Laden fehlgeschlagen:', url, e); out[key] = null; out.failed.push(url); }
+  const out = {}, failed = [];
+  await Promise.all(Object.entries(FILES).map(async ([key, name]) => {
+    const url = `data/${name}.json`;
+    try { out[key] = await getJson(url); }
+    catch (e) { console.warn('Laden fehlgeschlagen:', url, e); out[key] = null; if (key !== 'meta' && key !== 'labels') failed.push(url); }
   }));
-
   const notes = out.notes || { names: {}, events: {}, weather: {}, types: {} };
-  // Namen, wie das Spiel sie anzeigt (bei Yoku Deutsch) – exportiert von RICS Extras beim Hochladen; optional.
-  let labels = {};
-  try { labels = (await getJson('data/RICSExtras_Labels.json', v)) || {}; } catch { /* gibt es erst nach dem ersten Upload */ }
+  const labels = out.labels || {};
   return {
-    meta,
-    failed: out.failed,
+    meta: out.meta,
+    failed,
     items: processItems(out.items, labels.items || {}, labels.itemdesc || {}),
     events: processEvents(out.events, notes, labels.events || {}),
     weather: processWeather(out.weather, notes, labels.weather || {}),
@@ -52,8 +49,8 @@ export async function loadAll() {
 }
 
 // ---------- Namen für Befehle ----------
-// Spieler tippen einfach "!buy beer 5". Wir nehmen deshalb den lesbaren Namen (klein, Leerzeichen -> _),
-// solange er eindeutig und unkompliziert ist. Sonst den technischen DefName (der geht immer).
+// Zuschauer tippen einfach "!buy granitblöcke 5": lesbarer Name, klein und ohne Leerzeichen, solange er eindeutig und
+// unkompliziert ist. Sonst der technische DefName (der geht immer).
 function assignCmdNames(list, labelOf) {
   // RICS sucht Items per Name OHNE Leerzeichen (graniteblocks) oder exaktem DefName. Leerzeichen raus, Satzzeichen bleiben;
   // bei ungewöhnlichen Zeichen oder doppelten Namen den DefName nehmen (der passt immer, auch mit Unterstrich).
@@ -183,7 +180,7 @@ function processRaces(raw, labels = {}) {
   return Object.entries(raw || {}).map(([key, d]) => {
     const prices = d.XenotypePrices || {};
     const enabled = d.EnabledXenotypes || {};
-    const all = Object.keys(prices).filter((x) => enabled[x] !== undefined || prices[x] !== undefined)
+    const all = Object.keys(prices)
       .map((x) => ({
         def: x, name: plain(xl[x]?.label) || prettyDef(x), desc: plain(xl[x]?.desc), price: Math.round(prices[x]), on: !!enabled[x],
       }))

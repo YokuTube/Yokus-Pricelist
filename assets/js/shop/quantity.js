@@ -55,8 +55,8 @@ export function bindQuantity(root) {
     sync(row, true);
   };
   let hold = null;
-  const ENDS = ['pointerup', 'pointercancel', 'blur'];
-  const stopHold = () => { if (!hold) return; clearTimeout(hold.t1); clearInterval(hold.t2); hold = null; ENDS.forEach((t) => window.removeEventListener(t, stopHold, true)); };
+  const ENDS = ['pointerup', 'pointercancel', 'blur'];   // blur ohne „capture“: nur das Fenster selbst, nicht jedes Feld
+  const stopHold = () => { if (!hold) return; clearTimeout(hold.t1); clearInterval(hold.t2); hold = null; ENDS.forEach((t) => window.removeEventListener(t, stopHold)); };
   root.addEventListener('pointerdown', (e) => {
     const b = e.target.closest('.qty-btn');
     if (!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -64,7 +64,7 @@ export function bindQuantity(root) {
     b._rep = 0;
     step(b);
     hold = { b, t1: setTimeout(() => { hold.t2 = setInterval(() => { b._rep++; step(b); }, 90); }, 420) };
-    ENDS.forEach((t) => window.addEventListener(t, stopHold, true));
+    ENDS.forEach((t) => window.addEventListener(t, stopHold));
     b._pointerDone = true;   // der folgende „click“ gehört zu diesem Druck und darf nicht noch einmal zählen
   });
   root.addEventListener('pointerleave', (e) => { if (e.target.matches?.('.qty-btn')) stopHold(); }, true);

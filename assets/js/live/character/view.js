@@ -82,7 +82,7 @@ function tabPanelHtml(p) {
   return sw + body;
 }
 
-export function characterHtml(p) {
+function characterHtml(p) {
   return `<div class="ch" data-key="${esc(keyOf(p))}">${heroHtml(p)}${actionBlockHtml(p)}${tabsHtml(p)}<div class="ch-panel card" role="tabpanel">${tabPanelHtml(p)}</div></div>`;
 }
 

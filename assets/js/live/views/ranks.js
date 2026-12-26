@@ -28,7 +28,7 @@ export function ranksHtml(list, praise) {
           <b class="pd-name">${esc(p.name)}</b><span class="pd-val">${c.val(get(p))}</span><span class="pd-unit small muted">${c.unit}</span><span class="pd-step" aria-hidden="true">${i + 1}</span></a>`;
       }).join('');
       const rest = rows.slice(3).map((p, i) => `<li><a class="rk-row" href="${link(p)}"><b class="rk-pos">${i + 4}</b>${portraitHtml(p, 'rk-pic')}
-          <span class="rk-main"><span class="rk-name">${esc(p.name)}</span>${bar((get(p) / best) * 100, 'acc')}</span><b class="rk-val">${c.val(get(p))}</b></a></li>`).join('');
+          <span class="rk-main"><span class="rk-name">${esc(p.name)}</span>${bar((get(p) / best) * 100, 'acc', c.title)}</span><b class="rk-val">${c.val(get(p))}</b></a></li>`).join('');
       body = `<div class="podium">${pod}</div>${rest ? `<ol class="rk-list" start="4">${rest}</ol>` : ''}`;
     }
     return `<section class="card ch-sec rk-card"><h4><span class="rk-ico" aria-hidden="true">${c.ico}</span> ${esc(c.title)}</h4>${body}</section>`;

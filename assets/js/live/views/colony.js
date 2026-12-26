@@ -74,9 +74,10 @@ function colonyList() {
       if (!b || b.dataset.kolsub === kolSub) return;
       kolSub = b.dataset.kolsub; local.set(SUB_KEY, kolSub); showSub();
     });
-    let last = '', plist = [];
+    let last = '', plist = [], colony = null;
     const drawRanks = () => morph(ranks, ranksHtml(plist, game.info?.praise));
     const draw = (data) => {
+      colony = data;
       const list = Array.isArray(data?.pawns) ? data.pawns : [];
       const me = live.getMe()?.user;
       const key = JSON.stringify([list, me]);
@@ -92,7 +93,16 @@ function colonyList() {
       path: '/api/colony', every: 2000, alive: () => grid.isConnected,
       onResult: (r) => { if (r.status === 200 && !r.unchanged) draw(r.data); },
     });
-    live.onWhile(grid, 'me', () => { last = ''; drawDuel(); drawAnimals(true); });
+    // „me“ kommt jede Sekunde: Kacheln und Tiere nur neu zeichnen, wenn sich ändert, wer ich bin
+    let whoKey = '';
+    live.onWhile(grid, 'me', () => {
+      drawDuel();
+      const me = live.getMe(), k = `${live.isLinked()}|${me?.user}|${me?.pawn?.id}`;
+      if (k === whoKey) return;
+      whoKey = k;
+      if (colony) draw(colony);
+      drawAnimals(true);
+    });
     live.onWhile(grid, 'change', () => { drawDuel(); drawAnimals(true); });
 
     // Tiere: eigene 5-s-Abfrage von /api/game, solange diese Ansicht sichtbar ist

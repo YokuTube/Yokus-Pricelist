@@ -12,6 +12,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class NoCache(http.server.SimpleHTTPRequestHandler):
+    # Windows ordnet .js je nach Registry falsch zu - dann lädt der Browser keine Module
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml"}
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()

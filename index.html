@@ -7,6 +7,10 @@
   <meta name="theme-color" content="#1b1916">
   <meta name="description" content="Preisliste und Befehle für den RICS-Chat: Items, Events, Wetter, Eigenschaften, Rassen – verständlich erklärt.">
   <title>Yokus Store</title>
+  <!-- Nur eigene Skripte erlaubt. connect/img: die Live-Mod hat bei jedem Start eine andere https-Adresse (localhost = Testserver). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https://player.twitch.tv https://www.twitch.tv; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script src="assets/js/early.js"></script>
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/shop.css">
   <link rel="stylesheet" href="assets/css/live.css">
@@ -19,10 +23,105 @@
   <link rel="stylesheet" href="assets/css/stream.css">
   <link rel="stylesheet" href="assets/css/cooldowns.css">
   <link rel="stylesheet" href="assets/css/map.css">
-  <script>
-    /* Gespeichertes Design sofort anwenden (verhindert Aufblitzen) */
-    try { if (localStorage.getItem('ys-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
-  </script>
+  <!-- modulepreload: Liste nicht von Hand pflegen - python tools/check.py --fix -->
+  <link rel="modulepreload" href="assets/js/chat.js">
+  <link rel="modulepreload" href="assets/js/core/dom.js">
+  <link rel="modulepreload" href="assets/js/core/html.js">
+  <link rel="modulepreload" href="assets/js/core/search.js">
+  <link rel="modulepreload" href="assets/js/core/storage.js">
+  <link rel="modulepreload" href="assets/js/feedback.js">
+  <link rel="modulepreload" href="assets/js/live/actions.js">
+  <link rel="modulepreload" href="assets/js/live/animals.js">
+  <link rel="modulepreload" href="assets/js/live/api.js">
+  <link rel="modulepreload" href="assets/js/live/bets.js">
+  <link rel="modulepreload" href="assets/js/live/buy.js">
+  <link rel="modulepreload" href="assets/js/live/character/body.js">
+  <link rel="modulepreload" href="assets/js/live/character/gear.js">
+  <link rel="modulepreload" href="assets/js/live/character/genes.js">
+  <link rel="modulepreload" href="assets/js/live/character/goals.js">
+  <link rel="modulepreload" href="assets/js/live/character/health.js">
+  <link rel="modulepreload" href="assets/js/live/character/hero.js">
+  <link rel="modulepreload" href="assets/js/live/character/ideo.js">
+  <link rel="modulepreload" href="assets/js/live/character/interact.js">
+  <link rel="modulepreload" href="assets/js/live/character/isekai.js">
+  <link rel="modulepreload" href="assets/js/live/character/load.js">
+  <link rel="modulepreload" href="assets/js/live/character/log.js">
+  <link rel="modulepreload" href="assets/js/live/character/mood.js">
+  <link rel="modulepreload" href="assets/js/live/character/origin.js">
+  <link rel="modulepreload" href="assets/js/live/character/overview.js">
+  <link rel="modulepreload" href="assets/js/live/character/psycasts.js">
+  <link rel="modulepreload" href="assets/js/live/character/psyche-data.js">
+  <link rel="modulepreload" href="assets/js/live/character/psyche.js">
+  <link rel="modulepreload" href="assets/js/live/character/relations.js">
+  <link rel="modulepreload" href="assets/js/live/character/skills.js">
+  <link rel="modulepreload" href="assets/js/live/character/state.js">
+  <link rel="modulepreload" href="assets/js/live/character/stats.js">
+  <link rel="modulepreload" href="assets/js/live/character/story.js">
+  <link rel="modulepreload" href="assets/js/live/character/style.js">
+  <link rel="modulepreload" href="assets/js/live/character/view.js">
+  <link rel="modulepreload" href="assets/js/live/character/work.js">
+  <link rel="modulepreload" href="assets/js/live/coins.js">
+  <link rel="modulepreload" href="assets/js/live/cooldowns.js">
+  <link rel="modulepreload" href="assets/js/live/dialog.js">
+  <link rel="modulepreload" href="assets/js/live/duel-strip.js">
+  <link rel="modulepreload" href="assets/js/live/game-info.js">
+  <link rel="modulepreload" href="assets/js/live/game/conditions.js">
+  <link rel="modulepreload" href="assets/js/live/game/factions.js">
+  <link rel="modulepreload" href="assets/js/live/game/overview.js">
+  <link rel="modulepreload" href="assets/js/live/game/research.js">
+  <link rel="modulepreload" href="assets/js/live/game/wealth.js">
+  <link rel="modulepreload" href="assets/js/live/http.js">
+  <link rel="modulepreload" href="assets/js/live/images.js">
+  <link rel="modulepreload" href="assets/js/live/init.js">
+  <link rel="modulepreload" href="assets/js/live/link-dialog.js">
+  <link rel="modulepreload" href="assets/js/live/notices.js">
+  <link rel="modulepreload" href="assets/js/live/open-keys.js">
+  <link rel="modulepreload" href="assets/js/live/poll.js">
+  <link rel="modulepreload" href="assets/js/live/social.js">
+  <link rel="modulepreload" href="assets/js/live/strip.js">
+  <link rel="modulepreload" href="assets/js/live/timeline.js">
+  <link rel="modulepreload" href="assets/js/live/ui.js">
+  <link rel="modulepreload" href="assets/js/live/views/colony.js">
+  <link rel="modulepreload" href="assets/js/live/views/events.js">
+  <link rel="modulepreload" href="assets/js/live/views/game.js">
+  <link rel="modulepreload" href="assets/js/live/views/me.js">
+  <link rel="modulepreload" href="assets/js/live/views/memorial.js">
+  <link rel="modulepreload" href="assets/js/live/views/ranks.js">
+  <link rel="modulepreload" href="assets/js/live/vote.js">
+  <link rel="modulepreload" href="assets/js/live/xref.js">
+  <link rel="modulepreload" href="assets/js/map/card.js">
+  <link rel="modulepreload" href="assets/js/map/constants.js">
+  <link rel="modulepreload" href="assets/js/map/dom.js">
+  <link rel="modulepreload" href="assets/js/map/draw.js">
+  <link rel="modulepreload" href="assets/js/map/gfx.js">
+  <link rel="modulepreload" href="assets/js/map/legend.js">
+  <link rel="modulepreload" href="assets/js/map/terrain.js">
+  <link rel="modulepreload" href="assets/js/map/view.js">
+  <link rel="modulepreload" href="assets/js/shop/categories.js">
+  <link rel="modulepreload" href="assets/js/shop/commands.js">
+  <link rel="modulepreload" href="assets/js/shop/data.js">
+  <link rel="modulepreload" href="assets/js/shop/events.js">
+  <link rel="modulepreload" href="assets/js/shop/items.js">
+  <link rel="modulepreload" href="assets/js/shop/mods.js">
+  <link rel="modulepreload" href="assets/js/shop/parts.js">
+  <link rel="modulepreload" href="assets/js/shop/quantity.js">
+  <link rel="modulepreload" href="assets/js/shop/races.js">
+  <link rel="modulepreload" href="assets/js/shop/start.js">
+  <link rel="modulepreload" href="assets/js/shop/trait-panel.js">
+  <link rel="modulepreload" href="assets/js/shop/trait-tone.js">
+  <link rel="modulepreload" href="assets/js/shop/traits.js">
+  <link rel="modulepreload" href="assets/js/stream/bar.js">
+  <link rel="modulepreload" href="assets/js/stream/layout.js">
+  <link rel="modulepreload" href="assets/js/stream/menu.js">
+  <link rel="modulepreload" href="assets/js/stream/prefs.js">
+  <link rel="modulepreload" href="assets/js/stream/resize.js">
+  <link rel="modulepreload" href="assets/js/tabs.js">
+  <link rel="modulepreload" href="assets/js/theme.js">
+  <link rel="modulepreload" href="assets/js/ui/buttons.js">
+  <link rel="modulepreload" href="assets/js/ui/event-pics.js">
+  <link rel="modulepreload" href="assets/js/ui/icons.js">
+  <link rel="modulepreload" href="assets/js/ui/pics.js">
+  <link rel="modulepreload" href="assets/js/ui/symbols.js">
 </head>
 <body>
   <header class="site-header">
@@ -45,14 +144,14 @@
           <button type="button" id="stream-toggle" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-controls="stream-panel" title="Stream und Chat auf der Seite ein-/ausblenden">Stream</button>
           <div id="stream-panel" class="stream-panel" hidden></div>
         </div>
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Zum hellen Design wechseln">Hell</button>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Hell: zum hellen Design wechseln">Hell</button>
       </div>
     </div>
   </header>
 
   <div class="tabs-bar">
     <div class="wrap">
-      <nav class="tabs" id="tabs" role="tablist" aria-label="Bereiche"></nav>
+      <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
     </div>
   </div>
 
@@ -83,7 +182,8 @@
   </div>
 
   <main>
-    <div class="wrap" id="view" aria-live="polite"><div class="empty">Lade …</div></div>
+    <div class="wrap" id="view"><div class="empty">Lade …</div></div>
+    <p class="sr-only" id="view-status" role="status"></p>
   </main>
 
   <footer>
@@ -98,14 +198,6 @@
   <button type="button" id="to-top" class="to-top" aria-label="Nach oben">↑</button>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript><div class="wrap"><p class="warn">Diese Seite braucht JavaScript.</p></div></noscript>
-  <script>
-    /* Direkt von der Festplatte geöffnet (file://) geht nicht - Browser blockieren dort Module. */
-    if (location.protocol === 'file:') {
-      document.getElementById('view').innerHTML =
-        '<div class="card"><h2>So öffnest du die Seite</h2><p>Diese Datei kann nicht direkt per Doppelklick geöffnet werden. ' +
-        'Starte <code>tools\\preview.bat</code> (Doppelklick) – das öffnet sie lokal im Browser. Im Internet läuft sie über GitHub Pages ganz normal.</p></div>';
-    }
-  </script>
   <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

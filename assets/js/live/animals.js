@@ -80,7 +80,7 @@ function animalChips(a) {
 }
 
 // Kleine Balkenzeile in der Tierkachel: Name · Balken (Farbe nach Zustand) · Prozent
-const anBar = (label, pct, tn) => `<div class="an-bar"><span>${esc(label)}</span>${bar(clamp(pct), tn)}<span class="an-pct">${Math.round(clamp(pct))} %</span></div>`;
+const anBar = (label, pct, tn) => `<div class="an-bar"><span>${esc(label)}</span>${bar(clamp(pct), tn, label)}<span class="an-pct">${Math.round(clamp(pct))} %</span></div>`;
 
 function animalRow(a) {
   const name = a.name ? esc(a.name) : esc(a.kind);

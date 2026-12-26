@@ -51,10 +51,10 @@ export function renderTabs(data) {
   const cur = currentTab(), nav = bar();
   nav.innerHTML = tabList().map((t) => {
     const n = data && t.count ? `<span class="count">${fmt(t.count(data))}</span>` : '';
-    return `<a class="tab" role="tab" href="#/${t.id}" title="${esc(t.label)}" aria-selected="${t === cur}">${icon(t.id)}<span>${esc(t.label)}</span> ${n}</a>`;
+    return `<a class="tab" href="#/${t.id}" title="${esc(t.label)}"${t === cur ? ' aria-current="page"' : ''}>${icon(t.id)}<span>${esc(t.label)}</span> ${n}</a>`;
   }).join('');
   // Handy: aktiven Reiter ins Bild holen und zeigen, ob links/rechts noch mehr kommt
-  nav.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   updateFade();
   measure();
 }

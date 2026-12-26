@@ -57,6 +57,7 @@ function renderView() {
     showMessage('Diese Ansicht ist gerade nicht verfügbar.');
   }
   document.title = tab.id === 'start' ? 'Yokus Store' : `${tab.label} – Yokus Store`;
+  if (shownHash !== location.hash) document.getElementById('view-status').textContent = `Bereich ${tab.label}`;
   // Nur bei echtem Wechsel der Adresse nach oben; ein Neuzeichnen derselben Ansicht (z. B. Live an/aus) behält die Scrollposition
   if (shownHash !== location.hash && !location.hash.split('/')[2]) scrollPageTo({ top: 0 });
   shownHash = location.hash;
@@ -122,6 +123,7 @@ async function boot() {
   setCooldownData(DATA);
   showUpdated();
   renderView();
+  window.ysReady = true;   // siehe early.js
 }
 
 boot().catch((err) => {

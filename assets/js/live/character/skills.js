@@ -8,7 +8,7 @@ const flames = (n) => (n >= 2 ? '🔥🔥' : n === 1 ? '🔥' : '');
 
 export function skillRow(s) {
   if (s.disabled) return `<div class="brow off"><span class="bl">${esc(s.label)}</span><span class="lbar"><i style="width:0"></i></span><span class="bv">nicht möglich</span></div>`;
-  return `<div class="brow"><span class="bl">${esc(s.label)}</span>${bar(s.level * 5, 'acc')}<span class="bv">${esc(s.level)}<span class="flames" title="${s.passion >= 2 ? 'Brennende Leidenschaft' : s.passion === 1 ? 'Leidenschaft' : ''}">${flames(s.passion)}</span></span></div>`;
+  return `<div class="brow"><span class="bl">${esc(s.label)}</span>${bar(s.level * 5, 'acc', s.label)}<span class="bv">${esc(s.level)}<span class="flames" title="${s.passion >= 2 ? 'Brennende Leidenschaft' : s.passion === 1 ? 'Leidenschaft' : ''}">${flames(s.passion)}</span></span></div>`;
 }
 
 // ---------- Expertise: alle möglichen je Fertigkeit zum Nachlesen, eigene hervorgehoben (vergeben tut sie der Streamer) ----------

@@ -25,11 +25,18 @@ function candidates(key) {
  * Setzt in `el` (Platzhalter) ein <img>, sobald eines geladen ist. Der Platzhalter bleibt bis dahin sichtbar.
  * `el.dataset.pic` merkt den Stand: 'ok' (Bild drin), 'x' (nichts gefunden, nur nochmal versuchen wenn die Live-Mod neu online ist).
  */
-export function fillPic(el, key, cls, size) {
+function fillPic(el, key, cls, size) {
   if (!el || !key || el.dataset.pic === 'ok') return;
   const make = (src) => { const img = new Image(); img.className = cls; img.alt = ''; img.width = size; img.height = size; img.decoding = 'async'; img.src = src; return img; };
   const done = good.get(key);
-  if (done) { el.replaceChildren(make(done)); el.dataset.pic = 'ok'; return; }
+  if (done) {
+    const img = make(done);
+    // Adresse gilt nicht mehr (die Mod bekommt bei jedem Start eine neue): Platzhalter zurück und neu suchen
+    const old = [...el.childNodes];
+    img.addEventListener('error', () => { good.delete(key); el.replaceChildren(...old); delete el.dataset.pic; fillPic(el, key, cls, size); }, { once: true });
+    el.replaceChildren(img); el.dataset.pic = 'ok';
+    return;
+  }
   const list = candidates(key);
   if (!list.length) { el.dataset.pic = 'x'; return; }
   if (el.dataset.pic === 'try') return;

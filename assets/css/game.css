@@ -8,7 +8,6 @@
 .k-good .gl { color: var(--good); font-weight: 600; }
 .ga { white-space: nowrap; }
 
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Forschung */
 .rs-tabs { display: grid; gap: 6px; margin-top: 12px; }

@@ -84,7 +84,7 @@ export function duelStripHtml(g) {
   const d = g?.duel;
   if (!d || !d.a || !d.b) return '';
   const side = (s, cls) => `<span class="dm-side ${cls}">${portraitHtml({ name: s.name, id: s.id || s.user, portrait: 1 }, 'dm-pic')}<b class="dm-name">${esc(s.name)}</b></span>`;
-  return `<a class="duel-mini" href="#/kolonie" aria-label="Duell läuft – zur Duell-Karte"><span class="dm-ico" aria-hidden="true">⚔</span>
+  return `<a class="duel-mini" href="#/kolonie" title="Duell läuft – zur Duell-Karte"><span class="dm-ico" aria-hidden="true">⚔</span>
     ${side(d.a, 'a')}<span class="dm-vs" aria-hidden="true">VS</span>${side(d.b, 'b')}
     <span class="dm-go">${d.betOpen ? 'Wetten offen' : 'Wetten zu'} <span aria-hidden="true">→</span></span></a>`;
 }

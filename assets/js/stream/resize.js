@@ -1,27 +1,40 @@
 // Stream-Leiste: die drei Ziehgriffe (Spaltenbreite bzw. Leistenhöhe, Grenze Video|Chat waagerecht und senkrecht).
 import { patchStreamPrefs } from './prefs.js';
 import {
-  applyLayout, hasBodyClass, besideWidth, sideWidth, chatWidth, bottomHeight, setSideWidth, setBottomHeight, setVideoHeight, splitSide,
+  applyLayout, hasBodyClass, sideWidth, chatWidth, bottomHeight, setSideWidth, setBottomHeight, setVideoHeight, splitSide,
   SIDE_DEFAULT_W, CHAT_DEFAULT_W, bottomDefaultH,
 } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
 
-/** Griff `el`: move(ereignis, fertig) beim Ziehen, reset() bei Doppelklick, key(taste) -> true, wenn verwendet. */
-function dragHandle(el, { move, reset, key, bodyClass }) {
+/**
+ * Griff `el`. grab() merkt sich die Größe beim Anfassen und liefert (dx, dy, fertig) => neue Größe setzen – so springt nichts,
+ * egal wo man den Griff anfasst. reset() bei Doppelklick, key(taste) -> ungleich 0, wenn verwendet.
+ */
+function dragHandle(el, { grab, reset, key, bodyClass }) {
   if (!el || el.dataset.bound) return;
   el.dataset.bound = '1';
   const classes = ['stream-dragging', bodyClass].filter(Boolean);   // währenddessen schlucken die iframes keine Mausbewegung
-  let dragging = false;
-  const stop = () => { dragging = false; document.body.classList.remove(...classes); };
+  let from = null, size = null, moved = false;
+  const stop = () => { from = null; document.body.classList.remove(...classes); };
   el.addEventListener('pointerdown', (e) => {
-    dragging = true;
+    from = [e.clientX, e.clientY]; size = grab(); moved = false;
     try { el.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
     document.body.classList.add(...classes);
     e.preventDefault();
   });
-  el.addEventListener('pointermove', (e) => { if (dragging) move(e, false); });
-  el.addEventListener('pointerup', (e) => { if (!dragging) return; stop(); move(e, true); applyLayout(); });
+  el.addEventListener('pointermove', (e) => {
+    if (!from) return;
+    const dx = e.clientX - from[0], dy = e.clientY - from[1];
+    moved ||= Math.abs(dx) + Math.abs(dy) > 2;   // bloßes Antippen verändert nichts
+    if (moved) size(dx, dy, false);
+  });
+  el.addEventListener('pointerup', (e) => {
+    if (!from) return;
+    const dx = e.clientX - from[0], dy = e.clientY - from[1];
+    stop();
+    if (moved) { size(dx, dy, true); applyLayout(); }
+  });
   el.addEventListener('pointercancel', () => { stop(); applyLayout(); });
   el.addEventListener('dblclick', () => { reset(); applyLayout(); });
   el.addEventListener('keydown', (e) => { if (key(e.key)) { applyLayout(); e.preventDefault(); } });
@@ -38,7 +51,10 @@ function initEdge() {
   const isBottom = () => hasBodyClass('stream-bottom');
   const isLeft = () => hasBodyClass('stream-side-left');
   dragHandle($('stream-resizer'), {
-    move: (e, save) => (isBottom() ? height(window.innerHeight - e.clientY, save) : width((isLeft() ? e.clientX : window.innerWidth - e.clientX) - besideWidth(), save)),
+    grab: () => {
+      const h = bottomHeight(), w = sideWidth(), sign = isLeft() ? 1 : -1;
+      return isBottom() ? (dx, dy, save) => height(h - dy, save) : (dx, dy, save) => width(w + sign * dx, save);
+    },
     reset: () => (isBottom() ? height(bottomDefaultH(), true) : width(SIDE_DEFAULT_W, true)),
     key: (k) => {
       const d = isBottom() ? direction(k, 'ArrowUp', 'ArrowDown') : isLeft() ? direction(k, 'ArrowRight', 'ArrowLeft') : direction(k, 'ArrowLeft', 'ArrowRight');
@@ -50,7 +66,7 @@ function initEdge() {
 
 // Senkrechte Grenze Video|Chat (Chat neben dem Video): nur die Chat-Breite ändern, die Spalte bleibt gleich breit
 function initChatEdge() {
-  const wrap = $('stream-wrap'), isLeft = () => hasBodyClass('stream-chat-left');
+  const isLeft = () => hasBodyClass('stream-chat-left');
   let total = 0;
   const chat = (w, save) => {
     total ||= sideWidth() + chatWidth();
@@ -58,7 +74,7 @@ function initChatEdge() {
     if (save) { patchStreamPrefs(next); total = 0; }
   };
   dragHandle($('stream-chat-resizer'), {
-    move: (e, save) => { const b = wrap.getBoundingClientRect(); chat(isLeft() ? e.clientX - b.left - 8 : b.right - e.clientX - 8, save); },
+    grab: () => { const w = chatWidth(), sign = isLeft() ? 1 : -1; return (dx, dy, save) => chat(w + sign * dx, save); },
     reset: () => chat(CHAT_DEFAULT_W, true),
     key: (k) => { const d = isLeft() ? direction(k, 'ArrowRight', 'ArrowLeft') : direction(k, 'ArrowLeft', 'ArrowRight'); if (d) chat(chatWidth() + d * STEP, true); return d; },
   });
@@ -67,13 +83,14 @@ function initChatEdge() {
 // Waagerechte Grenze Video|Chat (übereinander): Videohöhe ziehen, der Chat füllt den Rest
 function initSplit() {
   const player = () => document.querySelector('.stream-player'), above = () => hasBodyClass('stream-chat-above');
+  const videoH = () => player()?.getBoundingClientRect().height || 200;
   const maxH = () => Math.round((player()?.parentElement?.getBoundingClientRect().width || 400) * 9 / 16);
   const video = (h, save) => { const max = maxH(), v = setVideoHeight(h, max); if (save) patchStreamPrefs({ vh: v >= max - 2 ? null : v }); };
   dragHandle($('stream-split'), {
     bodyClass: 'stream-dragging-v',
-    move: (e, save) => { const r = player().getBoundingClientRect(); video(above() ? r.bottom - e.clientY : e.clientY - r.top, save); },
+    grab: () => { const h = videoH(), sign = above() ? -1 : 1; return (dx, dy, save) => video(h + sign * dy, save); },
     reset: () => patchStreamPrefs({ vh: null }),
-    key: (k) => { const d = above() ? direction(k, 'ArrowUp', 'ArrowDown') : direction(k, 'ArrowDown', 'ArrowUp'); if (d) video((player()?.getBoundingClientRect().height || 200) + d * STEP, true); return d; },
+    key: (k) => { const d = above() ? direction(k, 'ArrowUp', 'ArrowDown') : direction(k, 'ArrowDown', 'ArrowUp'); if (d) video(videoH() + d * STEP, true); return d; },
   });
 }
 

@@ -167,7 +167,7 @@ export function karteView() {
 
     function drawSubs() {
       clear(subs);
-      const tab = (id, name, onclick) => el('button', { type: 'button', class: 'mp-sub', 'aria-selected': which === id, onclick }, name);
+      const tab = (id, name, onclick) => el('button', { type: 'button', class: 'mp-sub', 'aria-pressed': which === id, onclick }, name);
       for (const m of data?.maps || []) subs.append(tab(m.id, m.name, () => { which = m.id; cam.fitted = false; selected = null; rebuild(); }));
       subs.append(tab('world', 'Weltkarte', () => { which = 'world'; rebuild(); }));
     }
