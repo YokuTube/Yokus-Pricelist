@@ -29,6 +29,7 @@ python tools/check.py --fix     Importe, Dateigrößen, JSON; schreibt docs/land
 node tools/test.mjs             Bedientests im Browser mit simulierter Live-Mod (braucht Playwright; in der Cloud vorhanden)
 ```
 
+- **Aufgabenliste pflegen** (Nutzerwunsch): Alles, was sich hier nicht fertig machen oder prüfen lässt (Spiel, Mod, Windows, echter Stream, echtes Handy), sofort in `docs/am-spiel-pc.md` eintragen: was, warum und woran man erkennt, dass es klappt. Erledigtes dort löschen. Dem Nutzer am Ende sagen, was neu dazukam.
 - **Eine Datei = ein Thema**, JS höchstens 300, CSS höchstens 400 Zeilen (prüft `check.py`). Wird es mehr: nach Thema aufteilen.
 - **Erste Zeile jeder Datei** sagt kurz, wofür sie da ist – daraus entsteht die Landkarte.
 - Wer was benutzen darf: `core` kennt niemanden · `ui` nur `core` und `live/api.js` · `shop`, `live`, `map`, `stream` nutzen `core`/`ui` · keine Import-Ringe.
@@ -62,4 +63,4 @@ node tools/test.mjs             Bedientests im Browser mit simulierter Live-Mod 
 
 ## Offen
 
-Alles, was noch am Spiel-PC, in der Mod oder am Handy zu tun ist, steht in **`docs/am-spiel-pc.md`**. Neues dort eintragen, Erledigtes löschen.
+Alles, was noch am Spiel-PC, in der Mod oder am Handy zu tun ist, steht in **`docs/am-spiel-pc.md`**.
