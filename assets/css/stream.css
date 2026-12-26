@@ -1,5 +1,14 @@
-/* ---------- Stream-Leiste oben (Twitch-Player und -Chat) ----------
-   Gehört zu assets/js/stream.js. Menü am Knopf "Stream" im Kopf (.stream-menu/.stream-panel) steht in site.css. */
+/* Stream-Leiste (assets/js/stream). */
+
+body.stream-bottom .duel-strip { bottom: var(--bot-h); }
+
+/* Nichts darf das Stream-/Chat-iframe überdecken: Streifen weicht der Spalte aus, Zähler-Plaketten liegen im Fluss, Leisten schneiden ab */
+body.stream-side-left .duel-strip { left: var(--side-w); }
+body.stream-side-right .duel-strip { right: var(--side-w); }
+body.stream-side-left.stream-beside .duel-strip { left: calc(var(--side-w) + var(--chat-w)); }
+body.stream-side-right.stream-beside .duel-strip { right: calc(var(--side-w) + var(--chat-w)); }
+
+/* ---------- Stream-Leiste oben (Twitch-Player und -Chat) ---------- */
 .stream-dock-wrap { --sh: 36vh; padding-top: 8px; padding-bottom: 8px; background: var(--bg); border-bottom: 1px solid var(--border); position: relative; z-index: 15; }
 .stream-dock-wrap[hidden] { display: none; }
 .stream-dock-wrap.collapsed { padding-top: 0; padding-bottom: 0; }
@@ -27,6 +36,12 @@
 }
 .stream-strip:hover, .stream-strip:focus-visible { color: var(--accent); }
 .stream-dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #e0443e; vertical-align: 1px; }
+
+/* „Stream klein“ neben der schmalen Zeile */
+.stream-dock-wrap.collapsed { display: flex; align-items: center; gap: 14px; }
+.stream-dock-wrap.collapsed[hidden] { display: none; }
+.stream-small { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.stream-small[hidden] { display: none; }
 
 /* Player (links) und Chat (rechts, gleiche Höhe) */
 .stream-dock { display: grid; justify-content: center; gap: 12px; }
@@ -82,8 +97,31 @@
   .stream-tool { flex: 1 1 0; padding: 0 4px; font-size: .8rem; }
   .stream-popout { flex: 1 1 100%; min-height: 36px; margin-top: -4px; order: 1; }
   .stream-tool { order: 2; }
-  .stream-dock.mini { width: 200px; right: 10px; bottom: 10px; }
-  .stream-mini-btn { min-width: 44px; height: 36px; padding: 0 6px; }
+}
+
+/* Handy (auch quer), Stream läuft klein: Knöpfe stehen NEBEN dem Bild (Twitch mag nichts über dem Player) und alles Schwebende weicht aus.
+   --mini-b = Platz, den das kleine Fenster unten braucht. */
+@media (max-width: 699px), (max-height: 500px) {
+  body.stream-mini { --mini-w: min(200px, 52vw); --mini-b: calc(var(--mini-w) * .5625 + 18px + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--mini-b); }
+  html:has(body.stream-mini) { scroll-padding-bottom: calc(min(200px, 52vw) * .5625 + 26px); }   /* angesprungene Einträge landen über dem kleinen Fenster */
+  body.stream-mini .stream-strip { display: none; }
+  .stream-dock.mini { width: auto; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .stream-dock.mini .stream-player { display: flex; flex-direction: row-reverse; width: auto; aspect-ratio: auto; }
+  .stream-dock.mini .stream-frame { flex: none; width: var(--mini-w); height: auto; aspect-ratio: 16 / 9; }
+  .stream-dock.mini .stream-mini-bar { position: static; flex-direction: column; gap: 0; width: 46px; background: var(--surface); }
+  .stream-mini-btn { flex: 1; min-width: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font-weight: 600; }
+  .stream-mini-btn + .stream-mini-btn { border-top: 1px solid var(--border); }
+  body.stream-mini .vote-card:not(.min), body.stream-mini .duel-strip { bottom: var(--mini-b); }
+  body.stream-mini .vote-card:not(.min) { border-radius: 12px; }
+  body.stream-mini .vote-card.min { left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  body.stream-mini .vp-w { display: none; }
+  body.stream-mini .vote-pill { padding: 6px 9px; gap: 4px; }
+  body.stream-mini .to-top, body.stream-mini .toast { bottom: calc(var(--mini-b) + 6px); }
+}
+@media (max-width: 640px) {
+  /* Kaufen und Bestätigen: Dialog über dem kleinen Fenster, der Stream bleibt sichtbar */
+  body.stream-mini .live-dialog { bottom: var(--mini-b); max-height: calc(100vh - var(--mini-b) - 12px); max-height: calc(100dvh - var(--mini-b) - 12px); }
+  body.stream-mini .live-dialog::backdrop { background: linear-gradient(to top, transparent var(--mini-b, 0px), rgba(0, 0, 0, .7) 0); }
 }
 
 /* ---------- Seitenlage (Links/Rechts, nur Fenster >= 1200 px): feste Spalte, Seite rückt daneben ----------

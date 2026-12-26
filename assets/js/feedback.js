@@ -1,7 +1,7 @@
 // Feedback von Zuschauern (Fehler/Ideen) -> POST /api/feedback der Mod RICS Live.
 // Eingaben werden nur per textContent/value angezeigt, nie als HTML. Geht nur, solange die Live-Mod online ist.
-import * as live from './live.js';
-import { toast } from './util.js';
+import * as live from './live/api.js';
+import { toast } from './core/dom.js';
 
 const KINDS = [
   ['bug', '🐞', 'Fehler'],
@@ -10,6 +10,7 @@ const KINDS = [
 ];
 const MAX = 1000, MIN = 3;
 let panel = null;
+const draft = { cat: 'bug', text: '' };   // bleibt beim Schließen oder bei einem Verbindungsabbruch erhalten
 let opener = null;
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -59,31 +60,33 @@ function open(from) {
     panel.append(el('p', 'fb-note', 'Feedback geht, solange der Stream mit Spiel läuft.'));
     document.body.append(panel);
   } else {
-    let cat = 'bug';
     const kinds = el('div', 'fb-kinds'); kinds.setAttribute('role', 'group'); kinds.setAttribute('aria-label', 'Art');
     const btns = KINDS.map(([id, sym, label]) => {
       const b = el('button', 'fb-kind'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
       b.append(el('span', 'fb-sym', sym), el('span', 'fb-lbl', label));
-      b.onclick = () => { cat = id; sync(); };
+      b.onclick = () => { draft.cat = id; sync(); };
       kinds.append(b); return [id, b];
     });
-    const sync = () => btns.forEach(([id, b]) => { b.setAttribute('aria-pressed', String(id === cat)); b.classList.toggle('on', id === cat); });
+    const sync = () => btns.forEach(([id, b]) => { b.setAttribute('aria-pressed', String(id === draft.cat)); b.classList.toggle('on', id === draft.cat); });
     sync();
     const ta = el('textarea', 'fb-text'); ta.maxLength = MAX; ta.rows = 5; ta.placeholder = 'Was ist dir aufgefallen? Was wünschst du dir?';
     ta.setAttribute('aria-label', 'Dein Feedback');
-    const count = el('span', 'fb-count', '0/' + MAX);
+    ta.value = draft.text;
+    const count = el('span', 'fb-count');
     const page = location.hash.slice(0, 200);
     const info = el('div', 'fb-info');
     info.append(el('span', 'fb-page', 'Seite: ' + (page || '#/')), count);
     const hint = el('p', 'fb-hint', 'Bitte keine persönlichen Daten.');
     const msg = el('p', 'fb-msg'); msg.setAttribute('role', 'status');
-    const send = el('button', 'fb-send', 'Absenden'); send.type = 'button'; send.disabled = true;
-    const check = () => { count.textContent = ta.value.length + '/' + MAX; send.disabled = ta.value.trim().length < MIN; };
+    const send = el('button', 'fb-send', 'Absenden'); send.type = 'button';
+    const check = () => { draft.text = ta.value; count.textContent = ta.value.length + '/' + MAX; send.disabled = ta.value.trim().length < MIN; };
     ta.addEventListener('input', check);
+    check();
     send.onclick = async () => {
       send.disabled = true; msg.textContent = 'Sende …'; msg.className = 'fb-msg';
       try {
-        await live.sendFeedback(cat, ta.value, page);
+        await live.sendFeedback(draft.cat, ta.value, page);
+        draft.text = '';
         close(); toast('Danke! 💛', 2600);
       } catch (e) {
         msg.textContent = e.message; msg.className = 'fb-msg bad'; check();

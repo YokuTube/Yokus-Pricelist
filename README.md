@@ -14,9 +14,12 @@ Die Seite liest die JSON-Dateien aus `data/`. Die kommen aus dem Spiel (`%AppDat
 | **Ohne Spiel** | Doppelklick auf `tools\sync-pricelist.bat` |
 | **Nur testen** | `powershell -ExecutionPolicy Bypass -File tools\sync-data.ps1 -DryRun` |
 
+Beim Hochladen entsteht außerdem automatisch `data/store.json` – eine kleine Datei nur mit den verkauften Items, damit die Seite schnell lädt. Schaltest du Items ein oder aus, sind sie nach dem nächsten Hochladen automatisch dabei bzw. weg.
+
 Es läuft nichts im Hintergrund und nichts nach Zeitplan. Hat sich seit dem letzten Mal nichts geändert, sagt der Knopf „Alles schon aktuell“.
 
-Das Skript kopiert **nur** diese sieben Dateien: `StoreItems`, `Incidents`, `Traits`, `RaceSettings`, `Weather`, `ActiveMods`, `CommandSettings`. Zuschauerdaten (`viewers.json`) und Einstellungen mit Zugangsdaten werden nie angefasst. Ungültige oder gerade geschriebene Dateien werden übersprungen. Danach committet und pusht es mit deinem angemeldeten GitHub-Konto (`gh auth login`). GitHub Pages braucht 1–2 Minuten, bis es sichtbar ist; die Seite zeigt unten rechts „Stand“. Liegt der Projektordner woanders, stellst du den Pfad zum Skript in den Mod-Einstellungen von „RICS Extras“ ein.
+Das Skript kopiert **nur** diese acht Dateien: `StoreItems`, `Incidents`, `Traits`, `RaceSettings`, `Weather`, `ActiveMods`, `CommandSettings` und `RICSExtras_Labels` (deutsche Namen). Dazu kommen die Symbole in `data/icons/`, die das Spiel selbst dort ablegt. Zuschauerdaten (`viewers.json`) und Einstellungen mit Zugangsdaten werden nie angefasst. Ungültige oder gerade geschriebene Dateien werden übersprungen. Danach committet und pusht es mit deinem angemeldeten GitHub-Konto (`gh auth login`). Klappt das Hochladen nicht (z. B. kein Internet), wird es beim nächsten Klick nachgeholt. GitHub Pages braucht 1–2 Minuten, bis es sichtbar ist; die Seite zeigt oben rechts „Stand“. Liegt der Projektordner woanders, stellst du den Pfad zum Skript in den Mod-Einstellungen von „RICS Extras“ ein.
+
 ## Befehlstexte pflegen
 
 - `data/commands.json` – die von Hand geschriebenen Erklärungen pro Befehl (Eingabe, Beispiele, Wirkung, Hinweise). Neue Befehle dort eintragen.
@@ -41,24 +44,20 @@ Hinweis: Die Anmeldung läuft nur im Browser des Zuschauers (nur Berechtigung `u
 ## Dateien
 
 ```
-index.html                 Gerüst
-assets/css/site.css        Design (hell/dunkel, Handy); weitere Stile in den anderen CSS-Dateien
-assets/js/main.js          Start, Tabs, Design-Umschalter, Kopieren
-assets/js/data.js          lädt und bereinigt die JSON-Dateien
-assets/js/views.js         alle Ansichten (Start, Befehle, Items, Events, …)
-assets/js/chat.js          optionales Senden über Twitch
-assets/js/util.js          Hilfsfunktionen
-assets/js/live*.js, map.js    Live-Teil (nur sichtbar, wenn die Live-Mod des Streamers läuft)
-assets/js/stream.js        Stream-/Chat-Leiste
-assets/js/feedback.js      Feedback-Fenster
-assets/js/cooldowns.js     Abklingzeiten
-data/                      JSON-Daten (siehe oben)
-tools/                     sync-data.ps1 (Abgleich + Upload, vom Knopf im Spiel aufgerufen), sync-pricelist.bat, Vorschau (preview.bat, dev-server.py)
+index.html          Gerüst
+assets/js/          Programm, nach Themen in Ordnern: shop (Preisliste), live (Live-Mod), map (Karte), stream (Twitch), ui, core
+assets/css/         Aussehen, eine Datei je Thema
+data/               JSON-Daten (siehe oben) und Symbole
+tools/              Hochladen (sync-data.ps1, build-store.ps1, sync-pricelist.bat), Vorschau (preview.bat), Prüfung (check.py), Tests (test.mjs), Testserver (live-fake.py)
+docs/landkarte.md   Liste aller Dateien mit Kurzbeschreibung
+CLAUDE.md           Anleitung für KI-Agenten (weitere in den Ordnern unter assets/js)
 ```
+
+Der Live-Teil ist nur sichtbar, wenn die Live-Mod des Streamers läuft.
 
 Lokal ansehen: Doppelklick auf `tools\preview.bat` (startet einen kleinen Server ohne Zwischenspeicher und öffnet <http://localhost:8765>). Die Seite lässt sich nicht per Doppelklick auf `index.html` öffnen.
 
 ## Anpassen
 
 - Titel: in `index.html` (`<h1>`) und im `<title>`.
-- Farben: oben in `assets/css/site.css` (`:root` = dunkles Blau, `[data-theme="light"]` = hell). Das Design ist standardmäßig dunkel; wer „Hell“ wählt, bekommt das helle Design (wird im Browser gemerkt).
+- Farben: oben in `assets/css/base.css` (`:root` = dunkles Blau, `[data-theme="light"]` = hell). Das Design ist standardmäßig dunkel; wer „Hell“ wählt, bekommt das helle Design (wird im Browser gemerkt).
