@@ -11,7 +11,7 @@ import { overviewHtml, recentEventsHtml, goalsHtml, stockHtml } from '../game/ov
 import { researchHtml, researchClick } from '../game/research.js';
 import { factionsHtml, visitorsHtml } from '../game/factions.js';
 import { wealthHtml } from '../game/wealth.js';
-import { isShopLetter } from './events.js';
+import { isShopLetter } from '../letters.js';
 
 const SPIEL_SUBS = [['overview', 'Übersicht'], ['research', 'Forschung'], ['stock', 'Vorräte'], ['factions', 'Fraktionen & Besucher'], ['history', 'Koloniewert']];
 const SUB_KEY = 'ys-spiel-sub';

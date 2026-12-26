@@ -94,7 +94,8 @@ body:has(dialog.live-dialog[open]) { overflow: hidden; }
 }
 
 /* ---------- Kolonisten in der Leiste, Sofort-Knöpfe ---------- */
-.live-game-slot { min-width: 0; overflow: hidden; }
+.live-game-slot { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+.bg-chip { flex: none; display: inline-flex; align-items: center; color: var(--accent); border-color: var(--accent); font-size: .85rem; font-weight: 700; text-decoration: none; }
 .live-game { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; color: var(--text); text-decoration: none; font-size: .85rem; }
 .lg-chip { white-space: nowrap; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
 .lg-alarm { white-space: nowrap; border-radius: 999px; background: var(--accent-soft); color: var(--bad); border: 1px solid var(--bad); padding: 2px 8px; font-size: .95rem; line-height: 1.35; }

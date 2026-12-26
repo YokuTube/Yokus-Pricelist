@@ -18,6 +18,9 @@ So geht's los: Claude am Spiel-PC sagen „Mach mit `docs/am-spiel-pc.md` weiter
   - Der Knopf entscheidet selbst: Geld reicht = „Sofort kaufen“, sonst „Kaufen, sobald es reicht“.
   - Klein neben den Münzen anzeigen, Antippen bricht ab. Verfällt bei höherem Preis oder Stream-Ende.
 
+- [ ] **Geheimaufträge** (Lieblingsidee): fertiges Regelwerk in [`geheimauftraege.md`](geheimauftraege.md). Zuerst dort „Vor dem Bauen nachsehen“.
+- [ ] **Bingo mit Münz-Gewinn** (optional): Dafür müsste die Mod die Karten austeilen und prüfen, im Browser ließe sich schummeln.
+
 ## Mit echtem Spiel und Stream ansehen
 
 Bisher lief alles nur mit einem nachgestellten Spiel (`tools/live-fake.py`).
@@ -26,6 +29,7 @@ Bisher lief alles nur mit einem nachgestellten Spiel (`tools/live-fake.py`).
 - [ ] Startseite: Kolonisten erscheinen, die kleine Zahl („+30“) stimmt mit dem Spiel überein.
 - [ ] „Ich“: „Seit du weg warst“ erscheint nach mindestens einer Stunde Pause und stimmt.
 - [ ] Kolonisten-Karte (🖼️): Das Porträt ist auf dem Bild, nicht nur der Anfangsbuchstabe.
+- [ ] **Bingo:** Felder haken sich beim passenden Ereignis ab und nicht grundlos. Prüfen, ob in `/api/events` das Feld `def` wirklich der interne Ereignisname ist (z. B. `RaidEnemy`) und welche `kind`-Werte Gespräche haben (Beleidigung, Flirt, Geschenk, Antrag, Trennung). Danach Muster in `assets/js/live/bingo/fields.js` anpassen.
 - [ ] Stream und Chat am PC in allen Lagen („⚙ Anordnen“).
 
 ## In der Mod nachschlagen

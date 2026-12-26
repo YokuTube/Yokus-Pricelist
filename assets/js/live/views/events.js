@@ -6,6 +6,7 @@ import { esc, agoDe, agoShort } from '../ui.js';
 import { isBadEventImg } from '../images.js';
 import { linkText, xrefHtml, xrefVersion } from '../xref.js';
 import { openKeys } from '../open-keys.js';
+import { isShopLetter, letterKeys } from '../letters.js';
 import { socialListHtml } from '../social.js';
 
 const KIND_LABEL = { threat: 'Gefahr', bad: 'Schlecht', good: 'Gut', neutral: 'Neutral' };
@@ -52,18 +53,8 @@ function eventTheme(e) {
 
 let evFilter = 'all';
 const evOpen = new Set();   // aufgeklappte Einträge (über Schlüssel, übersteht Aktualisierungen)
-// Schlüssel ohne „ago“ (das ändert sich ständig): Tag | Titel | laufende Nummer gleicher Einträge am selben Tag (von den ältesten her)
 let evKeys = new Map();
 const evKey = (e) => evKeys.get(e) ?? `${e.day}|${e.label}|0`;
-function indexEvents(list) {
-  evKeys = new Map();
-  const seen = new Map();
-  for (let i = list.length - 1; i >= 0; i--) {
-    const e = list[i], base = `${e.day}|${e.label}`, n = seen.get(base) || 0;
-    seen.set(base, n + 1);
-    evKeys.set(e, `${base}|${n}`);
-  }
-}
 
 let evView = 'letters'; // 'letters' = Briefe, 'social' = Gespräche unter Kolonisten
 let evSocial = [];
@@ -95,13 +86,11 @@ function eventsLiveHtml(list) {
   return bar + eventsLettersHtml(list);
 }
 
-// Käufe/Lieferungen der Zuschauer (RICS-Briefe „Rimazon Delivery/Pet Delivery/Surgery …“, Rechnungstext mit „RIMAZON …“, „Customer:/Kunde:“) gehören nicht in den Kurier
-export const isShopLetter = (e) => /rimazon/i.test(`${e?.label || ''} ${e?.text || ''}`) || /^\s*(Customer|Kunde)\s*:/im.test(e?.text || '');
 const sentences = (t) => (String(t || '').replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+(?:["“”»«)]*)|[^.!?]+$/g) || []).map((x) => x.trim()).filter(Boolean);
 
 function eventsLettersHtml(list) {
   list = list.filter((e) => !isShopLetter(e));
-  indexEvents(list);
+  evKeys = letterKeys(list);
   if (!list.length) return '<div class="empty">Noch keine Briefe aufgezeichnet.</div>';
   const shown = list.filter((e) => evFilter === 'all' || kindOf(e) === evFilter);
   if (!shown.length) return '<div class="empty">Keine Ereignisse in dieser Art.</div>';

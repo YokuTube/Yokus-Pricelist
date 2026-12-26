@@ -64,6 +64,7 @@
 - `http.js` – Unterbau der Live-Verbindung: gemeinsamer Zustand, Ereignisse und die eine Funktion für Anfragen an die Mod.
 - `images.js` – Bilder der Live-Mod: Porträts, Spielsymbole, Tierbilder – samt Ersatz, wenn ein Bild (noch) nicht da ist.
 - `init.js` – Startet alles, was zum Live-Teil gehört und auf jedem Reiter läuft (einmal beim Laden der Seite, aus main.js).
+- `letters.js` – Briefe des Spiels (/api/events, /api/game): eindeutige Schlüssel und Erkennen von Shop-Lieferungen.
 - `link-dialog.js` – Dialog „Mit Twitch verbinden“: Code holen, im Chat bestätigen lassen (!link CODE), auf die Bestätigung warten.
 - `notices.js` – Hinweise zum eigenen Kolonisten: Zustandswechsel (niedergestreckt …) und erfüllte Wünsche, auf Wunsch auch als Browser-Benachrichtigung.
 - `open-keys.js` – Aufgeklappte <details data-okey="…"> merken, damit sie das Neuzeichnen (morph) überstehen.
@@ -78,6 +79,7 @@
 
 ## `assets/js/live/views/` – Live-Teil: je Reiter eine Datei
 
+- `bingo.js` – Ansicht „Bingo“: Karte mit 4 × 4 Feldern, die sich von selbst abhaken (Regeln in ../bingo/).
 - `colony.js` – Ansicht „Kolonie“: Unterreiter Kolonisten, Tiere, Ranglisten; #/kolonie/<id> zeigt einen Kolonisten.
 - `events.js` – Ansicht „Ereignisse“: Chronik der letzten Briefe (/api/events alle 10 s, nur solange offen) und Gespräche.
 - `game.js` – Ansicht „Spiel“: Übersicht, Forschung, Vorräte, Fraktionen & Besucher, Koloniewert.
@@ -92,6 +94,12 @@
 - `overview.js` – Spiel › Übersicht: Symbolreihe, letzte Ereignisse, Gemeinschaftsziele; Spiel › Vorräte.
 - `research.js` – Spiel › Forschung: laufendes Projekt, Anschieben per Knopf, je Reiter eine aufklappbare Projektliste.
 - `wealth.js` – Spiel › Koloniewert: Verlaufskurve (wealthHistory: [Tag, Wert]) mit Ereignis-Punkten.
+
+## `assets/js/live/bingo/` – Live-Teil: Kolonie-Bingo (Felder und Ablauf)
+
+- `fields.js` – Felder des Kolonie-Bingos und woran die Seite erkennt, dass etwas passiert ist. Nur Dinge, die die Mod wirklich meldet.
+- `game.js` – Kolonie-Bingo: Karte ziehen, mitlesen, Felder abhaken. Alles nur in diesem Browser gespeichert; läuft auf jedem Reiter, sobald man mitspielt.
+- `rules.js` – Bingo-Regeln: alten und neuen Stand der Kolonie vergleichen und Felder abhaken. Reine Rechnung ohne Anzeige und Speicher.
 
 ## `assets/js/live/character/` – Live-Teil: Charakter-Ansicht, je Bereich eine Datei (Schnittstelle: Kopf von view.js)
 

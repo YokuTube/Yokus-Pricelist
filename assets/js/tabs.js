@@ -16,6 +16,7 @@ import { kolonieView } from './live/views/colony.js';
 import { spielView } from './live/views/game.js';
 import { ereignisseView } from './live/views/events.js';
 import { gedenkenView } from './live/views/memorial.js';
+import { bingoView } from './live/views/bingo.js';
 import { karteView } from './map/view.js';
 
 // Eine Ansicht liefert { html, bind(root) }; bind darf eine Aufräumfunktion zurückgeben (läuft beim Verlassen).
@@ -30,6 +31,7 @@ const TABS = [
   { id: 'karte', label: 'Karte', view: karteView, live: true },
   { id: 'befehle', label: 'Befehle', view: commandsView, in: 'mehr', ownOffline: true },   // ohne Live-Mod tippt man Befehle, dann eigener Reiter
   { id: 'spiel', label: 'Spiel', view: spielView, live: true, in: 'mehr' },
+  { id: 'bingo', label: 'Bingo', view: bingoView, live: true, in: 'mehr' },
   { id: 'ereignisse', label: 'Ereignisse', view: ereignisseView, live: true, in: 'mehr' },
   { id: 'gedenken', label: 'Gedenken', view: gedenkenView, live: true, in: 'mehr' },
   { id: 'traits', label: 'Traits', view: traitsView, in: 'mehr' },

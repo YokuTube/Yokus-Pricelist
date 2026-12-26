@@ -7,6 +7,7 @@ import { coinsHtml, rateHtml, updateCoins, updateRate } from './coins.js';
 import { noteColony } from './xref.js';
 import { game } from './game-info.js';
 import { stripChipsHtml } from './game/conditions.js';
+import { state as bingoState } from './bingo/game.js';
 
 let strip = null, pawnNav = null;
 let stripName = null;
@@ -34,9 +35,12 @@ function pawnBarHtml(list) {
   }).join('');
 }
 
+/** Eigener Bingo-Stand; nur für Leute, die mitspielen. */
+const bingoChip = () => { const s = bingoState(); return s ? `<a class="lg-chip bg-chip" href="#/bingo" title="Dein Bingo">▦ ${s.done.length}/${s.card.length}</a>` : ''; };
+
 function fillBar() {
   const g = strip?.querySelector('#live-game-slot');
-  if (g) morph(g, stripChipsHtml(barGame));
+  if (g) morph(g, bingoChip() + stripChipsHtml(barGame));
   if (pawnNav) { morph(pawnNav, pawnBarHtml(barPawns)); pawnNav.hidden = !barPawns?.length; }
 }
 
@@ -78,6 +82,7 @@ export function initStrip() {
   const bar = document.querySelector('.tabs-bar');
   bar.before(strip); bar.after(pawnNav);
   live.on('change', renderStrip);
+  window.addEventListener('ys-bingo', fillBar);
   live.on('me', (e) => {
     if ((e.detail?.displayName || null) !== stripName && live.isLinked()) renderStrip();
     updateCoins(e.detail?.coins);
