@@ -9,6 +9,7 @@ import { initVote } from './vote.js';
 import { initDuelStrip } from './duel-strip.js';
 import { initNotices } from './notices.js';
 import { initSince } from './character/since.js';
+import { initBingo } from './bingo/game.js';
 import { openLinkDialog } from './link-dialog.js';
 import { showAnimals } from './views/colony.js';
 
@@ -21,6 +22,7 @@ export function initLiveUi() {
   initDuelStrip();
   initNotices();
   initSince();
+  initBingo();
   // [data-live="connect"] / [data-live="logout"] funktionieren überall auf der Seite
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-live]');

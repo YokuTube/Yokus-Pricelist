@@ -184,6 +184,7 @@ FOLDERS = [
     ('assets/js/live', 'Live-Teil: Verbindung und alles, was auf jedem Reiter läuft'),
     ('assets/js/live/views', 'Live-Teil: je Reiter eine Datei'),
     ('assets/js/live/game', 'Live-Teil: Abschnitte des Reiters „Spiel“'),
+    ('assets/js/live/bingo', 'Live-Teil: Kolonie-Bingo (Felder und Ablauf)'),
     ('assets/js/live/character', 'Live-Teil: Charakter-Ansicht, je Bereich eine Datei (Schnittstelle: Kopf von view.js)'),
     ('assets/js/map', 'Reiter „Karte“'),
     ('assets/js/stream', 'Twitch-Stream und -Chat auf der Seite'),

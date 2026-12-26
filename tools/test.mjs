@@ -80,7 +80,7 @@ for (const [size, label] of [[[390, 844], 'Handy'], [[1500, 900], 'PC']]) {
     await page.waitForSelector('.live-strip:not([hidden])');
     await go('#/mehr'); await page.waitForSelector('.more-tile');
     const ids = await page.$$eval('.tab, a.more-tile', (l) => l.map((a) => a.hash));
-    expect(ids.length === 15 && await page.evaluate(() => { const t = document.querySelector('#tabs'); return t.scrollWidth <= t.clientWidth; }), 'alle Bereiche erreichbar, Reiter passen ohne Wischen');
+    expect(ids.length === 16 && await page.evaluate(() => { const t = document.querySelector('#tabs'); return t.scrollWidth <= t.clientWidth; }), 'alle Bereiche erreichbar, Reiter passen ohne Wischen');
     for (const id of [...ids, '#/wetter']) {
       await go(id); await sleep(350);
       expect(!/nicht verfügbar/.test(await page.textContent('#view')), id + ' zeigt Inhalt');
@@ -295,6 +295,46 @@ test('Kolonisten-Karte: Bild mit Porträt, speicherbar', {}, async ({ page, open
   expect(await page.getAttribute('[data-sc="save"]', 'download') === 'Luna.png', 'Dateiname');
   const [w, h] = await page.$eval('.sc-img', async (i) => { await i.decode(); return [i.naturalWidth, i.naturalHeight]; });
   expect(w === 1080 && h === 1350, 'Größe');
+});
+test('Bingo-Regeln: jedes Feld kann abgehakt werden, nichts beim Start, nichts Falsches', {}, async ({ page, open }) => {
+  await open('#/start'); await page.waitForSelector('#s-list .it-tile');
+  const bad = await page.evaluate(async () => {
+    const { FIELDS } = await import('/assets/js/live/bingo/fields.js'), { advance } = await import('/assets/js/live/bingo/rules.js');
+    const raw = await (await fetch('/data/Incidents.json')).json(), defs = Object.keys(raw.incidents || raw), out = [];
+    const pawn = (o = {}) => ({ id: 'a', moodPct: 50, state: 'ok', kills: 0, ...o });
+    const calm = () => ({ game: { day: 5, colony: 'X', colonists: 3, animals: 2, wealth: 1000, praise: { a: 1 }, goals: [{ title: 'G', done: false }], memorials: [], conditions: [], weatherDef: 'Clear', research: { label: 'Strom', pct: 95 } }, pawns: [pawn(), pawn({ id: 'b' }), pawn({ id: 'c' })], letters: [{ day: 5, label: 'Überfall', def: 'RaidEnemy' }], talk: [{ kind: 'Insult', text: 'alt' }] });
+    const run = (edit) => { const s = { card: FIELDS.map((f) => f.id), done: [], seen: [], talk: [], base: null, prev: null }, w = calm(); if (advance(s, w).length) out.push('hakt beim Start ab'); if (advance(s, calm()).length) out.push('hakt ohne Änderung ab'); edit(w); return advance(s, w); };
+    const all = (w, o) => { w.pawns.forEach((p) => Object.assign(p, o)); };
+    const letter = (def, label = '') => (w) => w.letters.unshift({ day: 5, label, def }), said = (kind) => (w) => w.talk.unshift({ kind, text: 'neu' });
+    const how = { duel: (w) => { w.game.duel = { a: { id: 'a' }, b: { id: 'b' } }; }, praise: (w) => { w.game.praise.a = 4; }, downed: (w) => { w.pawns[0].state = 'downed'; }, mental: (w) => { w.pawns[0].state = 'mental'; }, asleep: (w) => all(w, { state: 'sleeping' }), happy: (w) => all(w, { moodPct: 70 }), sad: (w) => { w.pawns[0].moodPct = 5; },
+      join: (w) => { w.game.colonists = 4; }, pets: (w) => { w.game.animals = 3; }, rich: (w) => { w.game.wealth = 1060; }, research: (w) => { w.game.research = { label: 'Funk', pct: 0 }; }, goal: (w) => { w.game.goals[0].done = true; }, kills: (w) => { w.pawns[0].kills = 5; }, death: (w) => { w.game.memorials = [{ name: 'Z', diedDay: 5 }]; },
+      insult: said('Insult'), flirt: said('RomanceAttempt'), gift: said('Gift'), ring: said('MarriageProposal'), split: said('Breakup'), baby: letter('', 'Geburt') };
+    for (const f of FIELDS) {
+      const def = f.def && defs.find((d) => f.def.test(d));
+      if (!def && !how[f.id]) { out.push(f.id + ': kein echtes Ereignis passt'); continue; }
+      const got = run(how[f.id] || letter(def)); if (!got.includes(f.id)) out.push(f.id + ': wird nicht abgehakt');
+      if (how[f.id] && got.length !== 1) out.push(f.id + ': hakt auch ab: ' + got);
+    }
+    if (run((w) => { w.game.conditions = [{ kind: 'Aurora' }]; }).join() !== 'aurora') out.push('Zustand Polarlicht');
+    if (run((w) => { w.letters.unshift({ day: 5, label: 'Rimazon Delivery', def: 'RaidEnemy' }); }).length) out.push('Lieferung zählt als Überfall');
+    for (const d of ['VEE_VisitorGroupRaid', 'VEE_WandererJoinsTraitor', 'MetalhorrorImplantation', 'RaidFriendly']) if (run(letter(d)).length) out.push(d + ' verrät etwas oder zählt falsch');
+    if (run((w) => { w.game.day = 3; w.game.colonists = 9; letter('Aurora')(w); }).length) out.push('älterer Spielstand hakt ab');
+    return out;
+  });
+  expect(!bad.length, bad.join(' · '));
+});
+test('Bingo: mitspielen, abhaken, Reihe voll, angeben', { size: [390, 844] }, async (t) => {
+  const { page, go } = t;
+  await link(t); await go('#/bingo'); expect(await page.locator('.bg-chip').count() === 0, 'ohne Mitspielen keine Anzeige');
+  await page.click('[data-bingo-new]'); await page.waitForFunction(() => JSON.parse(localStorage['ys-bingo']).base);
+  expect(await page.locator('.bg-cell').count() === 16 && await page.locator('.bg-cell.done').count() === 0 && await page.locator('.bg-chip').count() === 1, '16 leere Felder, Stand in der Leiste');
+  // So tun, als wären drei Felder einer Reihe geschafft und Duell und Überfall noch nicht gesehen
+  await page.evaluate(() => { const s = JSON.parse(localStorage['ys-bingo']), rest = s.card.filter((x) => !['duel', 'raid', 'quest', 'trader'].includes(x)); s.card = ['quest', 'trader', 'raid', 'duel', ...rest].slice(0, 16); s.done = ['quest', 'trader', 'raid']; s.prev.duel = ''; localStorage['ys-bingo'] = JSON.stringify(s); location.reload(); });
+  await page.waitForSelector('.bg-cell.won');
+  expect(/BINGO!.*Duell/.test(await t.text('#toast')) && await page.locator('.bg-cell.won').count() === 4 && /4\/16/.test(await t.text('.bg-chip')), 'Reihe voll');
+  await page.evaluate(() => { navigator.clipboard.writeText = (x) => { window.copied = x; return Promise.resolve(); }; }); await page.click('[data-bingo-brag]');
+  expect(await page.evaluate(() => window.copied) === 'BINGO! 🎉 Neue Quest, Händler kommt, Überfall, Ein Duell', 'Text für den Chat');
+  await page.click('[data-bingo-new]'); expect(await page.locator('.bg-cell.done').count() === 0 && /1× Bingo/.test(await t.text('.bg-head')), 'neue Karte, Bingo gezählt');
 });
 test('Kurzer Aussetzer trennt nicht, langer schon', {}, async ({ page, net, open }) => {
   await open('#/spiel', true); await page.waitForSelector('.ov-row');
