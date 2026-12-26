@@ -29,6 +29,7 @@ python tools/check.py --fix     Importe, Dateigrößen, JSON; schreibt docs/land
 node tools/test.mjs             Bedientests im Browser mit simulierter Live-Mod (braucht Playwright; in der Cloud vorhanden)
 ```
 
+- **Aufgabenliste pflegen** (Nutzerwunsch): Alles, was sich hier nicht fertig machen oder prüfen lässt (Spiel, Mod, Windows, echter Stream, echtes Handy), sofort in `docs/am-spiel-pc.md` eintragen: was, warum und woran man erkennt, dass es klappt. Erledigtes dort löschen. Dem Nutzer am Ende sagen, was neu dazukam.
 - **Eine Datei = ein Thema**, JS höchstens 300, CSS höchstens 400 Zeilen (prüft `check.py`). Wird es mehr: nach Thema aufteilen.
 - **Erste Zeile jeder Datei** sagt kurz, wofür sie da ist – daraus entsteht die Landkarte.
 - Wer was benutzen darf: `core` kennt niemanden · `ui` nur `core` und `live/api.js` · `shop`, `live`, `map`, `stream` nutzen `core`/`ui` · keine Import-Ringe.
@@ -60,9 +61,6 @@ node tools/test.mjs             Bedientests im Browser mit simulierter Live-Mod 
 
 `tools\preview.bat` oder `python tools/dev-server.py` → http://localhost:8765 (nicht per Doppelklick auf `index.html`). Mit Live-Teil ohne Spiel: zusätzlich `python tools/live-fake.py`, dann http://localhost:8765/?live=http://127.0.0.1:8790 (`?live=` wirkt nur auf localhost). Schalter des Testservers stehen in `assets/js/live/CLAUDE.md`.
 
-## Offen / bekannt
+## Offen
 
-- 97 von 256 Events haben keine Erklärung. Geplant: echte Texte aus dem Spiel (z. B. über RICS Extras exportieren), wenn der Nutzer am Spiel-PC ist – nicht selbst ausdenken.
-- **Kauf vormerken** (vom Nutzer gewünscht, kommt in die Mod, nicht nur in die Seite – sonst liefe es nur bei offener Seite): genau ein vorgemerkter Kauf je Zuschauer, nur Items, keine Events/Wetter. Der Knopf entscheidet selbst: Geld reicht = „Sofort kaufen“, sonst „Kaufen, sobald es reicht“. Klein neben den Münzen zeigen, Antippen bricht ab. Verfällt bei höherem Preis oder Stream-Ende.
-- Ohne Doku, weil Eingabe/Wirkung nicht belegt sind: `!giftcoins`, `!layered`, `!facialanimation`, `!anomaly`.
-- `iconImg`, `geneIcon` und `animalPic` fragen Symbole unter `/api/animalimg/<key>` und bei Fehler unter `/api/img/<key>` ab. Laut früherer Doku sollte `/api/img/` reichen – in der Mod prüfen, welche Adresse für welche Symbole gilt, dann den Umweg in `live/images.js` entfernen.
+Alles, was noch am Spiel-PC, in der Mod oder am Handy zu tun ist, steht in **`docs/am-spiel-pc.md`**.
