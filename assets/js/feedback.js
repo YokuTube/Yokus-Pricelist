@@ -1,7 +1,7 @@
 // Feedback von Zuschauern (Fehler/Ideen) -> POST /api/feedback der Mod RICS Live.
 // Eingaben werden nur per textContent/value angezeigt, nie als HTML. Geht nur, solange die Live-Mod online ist.
-import * as live from './live.js';
-import { toast } from './util.js';
+import * as live from './live/api.js';
+import { toast } from './core/dom.js';
 
 const KINDS = [
   ['bug', '🐞', 'Fehler'],

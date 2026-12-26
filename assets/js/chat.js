@@ -1,7 +1,8 @@
 // Optional: Zuschauer können sich mit Twitch verbinden und Befehle direkt aus der Seite in den Chat senden.
 // Ohne Anmeldung ändert sich nichts (normales Kopieren). Läuft komplett im Browser (Implicit-Grant, nur Scope user:write:chat).
 // Aktiv nur, wenn data/site-config.json eine Twitch-Client-ID und einen Kanal enthält.
-import { esc, copyText, toast } from './util.js';
+import { esc } from './core/html.js';
+import { copyText, toast } from './core/dom.js';
 
 const KEY = 'ys-twitch';        // sessionStorage: { token, userId, login, expiresAt }
 const STATE_KEY = 'ys-oauth-state';
