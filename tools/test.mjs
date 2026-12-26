@@ -189,6 +189,19 @@ test('Stream: Reiter- und Lagewechsel lädt die iframes nicht neu', { size: [150
   for (const h of ['#/items', '#/events', '#/start']) { await go(h); await sleep(80); }
   expect(await page.evaluate(() => frames0.length === 2 && frames0.every((f) => f.isConnected)), 'dieselben zwei iframes');
 });
+test('Handy: Stream klein mit einem Tipp, nichts überdeckt ihn', { size: [390, 844] }, async (t) => {
+  const { page, go } = t;
+  await link(t); await page.click('#stream-small'); await page.waitForSelector('body.stream-mini #stream-dock iframe');
+  await page.evaluate(() => { window.frame0 = document.querySelector('.stream-frame iframe'); });
+  const hits = (sel) => page.evaluate((s) => { const a = document.querySelector('.stream-frame').getBoundingClientRect(), l = [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect()).filter((b) => b.width); return { n: l.length, over: l.filter((b) => b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top).length }; }, sel);
+  const free = async (sel) => { const h = await hits(sel); expect(h.n > 0 && h.over === 0, `${sel} liegt neben dem Stream (${JSON.stringify(h)})`); };
+  await free('.stream-mini-btn');
+  await go('#/items'); await page.click('.it-tile >> nth=7'); await page.waitForSelector('.item-detail .buy-now'); await sleep(900); await free('.item-detail .buy-now');
+  await go('#/kolonie'); await page.waitForSelector('.vote-pill'); await free('.vote-pill');
+  await page.click('.vote-pill'); await free('.vote-card');
+  await page.click('[data-stream-expand]');
+  expect(await page.evaluate(() => frame0.isConnected && !document.body.classList.contains('stream-mini')), 'groß: derselbe Stream läuft weiter');
+});
 test('Stream: Griffe ziehen, Pfeiltasten, Doppelklick', { size: [1500, 900] }, async ({ page, open }) => {
   await open('#/start'); await page.waitForSelector('body.stream-side-right');
   const drag = async (sel, dx, dy) => {
@@ -233,6 +246,21 @@ test('Charakter: alle Bereiche, Suche behält Fokus, Arbeit übernehmen', {}, as
   expect(await page.evaluate(() => document.activeElement.matches('[data-style-search]') && document.activeElement.value === 'a'), 'Fokus bleibt in der Suche');
   await page.click('[data-area="work"]'); await page.click('[data-wk][data-d="up"] >> nth=1'); await page.click('[data-wk-apply]');
   await page.waitForFunction(() => !document.querySelector('[data-wk-apply]'));
+});
+test('Seit du weg warst: zeigt Änderungen, lässt sich ausblenden', { size: [390, 844] }, async (t) => {
+  const { page, go } = t;
+  await link(t); await go('#/ich'); await page.waitForSelector('.ch-hero'); await sleep(300);
+  expect(await page.locator('.since').count() === 0, 'beim ersten Besuch nichts');
+  await page.evaluate(() => { const b = JSON.parse(localStorage.getItem('ys-zuletzt')); b.last.at -= 3 * 86400000; b.last.kills -= 2; b.last.skills.Kochen -= 1; localStorage.setItem('ys-zuletzt', JSON.stringify(b)); });
+  await page.reload(); await page.waitForSelector('.since');
+  const seen = await page.textContent('.since');
+  expect(/vor 3 Tagen/.test(seen) && /Kochen \d+ → \d+/.test(seen) && /2 Gegner besiegt/.test(seen) && await page.locator('.sw-chip').count() === 2, 'genau die zwei Änderungen: ' + seen.trim());
+  await page.click('[data-since-close]'); await page.reload(); await page.waitForSelector('.ch-hero'); await sleep(300);
+  expect(await page.locator('.since').count() === 0, 'bleibt ausgeblendet');
+});
+test('Fremder Kolonist: steht dabei, was er von mir hält', {}, async (t) => {
+  await link(t); await t.go('#/kolonie/mira_spielt'); await t.page.waitForSelector('.ab-op .op');
+  expect(/Mira mag dich/.test(await t.text('.ab-op')), 'Meinung aus dem Spiel');
 });
 test('Kolonisten-Karte: Bild mit Porträt, speicherbar', {}, async ({ page, open }) => {
   await open('#/kolonie/luna_88', true); await page.click('[data-sharecard]'); await page.waitForSelector('.sc-img');

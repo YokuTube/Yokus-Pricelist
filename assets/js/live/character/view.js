@@ -38,6 +38,7 @@ import { panel as log } from './log.js';
 import { panel as story } from './story.js';
 import { panel as style } from './style.js';
 import { panel as work } from './work.js';
+import { pollOpinion } from './opinion.js';
 
 const TABS = [
   { id: 'overview', label: 'Überblick', ico: '👤', panels: [overview, mood] },
@@ -98,6 +99,7 @@ const contextOf = (host) => ({
 
 function afterPaint(host) {
   fillPics(host);
+  pollOpinion(host, () => refreshBadges(host));
   ensureBadgeLog(host);
   startInterPoll(host);
   refreshBadges(host);

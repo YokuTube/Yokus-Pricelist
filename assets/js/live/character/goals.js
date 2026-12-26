@@ -61,7 +61,7 @@ function offersHtml(p) {
         ${open ? `<p class="trait-desc"><span class="muted">${esc(RARITY[r])}.</span> ${esc(o.desc || '')}</p>` : ''}</li>`;
   }).join('');
   return `<div class="qpts"><span>Belohnungspunkte</span> <b>${fmt(pts)}</b></div>
-    ${list ? `<ul class="goal-list offers">${list}</ul><p class="small muted trait-hint">Tippe auf ein Angebot für die Beschreibung.</p>` : '<p class="muted small" style="margin:8px 0 0">Gerade keine Angebote.</p>'}`;
+    ${list ? `<ul class="goal-list offers">${list}</ul>` : '<p class="muted small" style="margin:8px 0 0">Gerade keine Angebote.</p>'}`;
 }
 
 function html(p) {

@@ -86,7 +86,7 @@ function cmdCard(c, data) {
 export function commandsView(data) {
   const { groups, list } = data.commands;
   const html = `
-    <p class="intro"><strong>Tippe auf einen Befehl</strong>, um ihn aufzuklappen. Jede Eingabe ist ein Knopf: antippen kopiert sie. Eckige Klammern <code>[ ]</code> sind optional, spitze <code>&lt; &gt;</code> musst du ersetzen.</p>
+    <p class="intro"><code>[ ]</code> ist optional, <code>&lt; &gt;</code> musst du ersetzen.</p>
     <div class="toolbar">
       <input class="search" type="search" id="c-search" placeholder="Befehl suchen, z. B. kaufen, heilen, duel …" autocomplete="off" enterkeyhint="search">
       <div class="cat-bar" id="c-groups" role="group" aria-label="Bereich">

@@ -56,6 +56,8 @@ export function rateTitle(me) {
     ? `Du verdienst gerade ${n} Münzen pro Minute (Auszahlung alle 2 Minuten). Noch ${me.activeMinutesLeft} Min. aktiv ohne neue Chat-Nachricht.`
     : `Gerade keine Münzen: Schreib etwas in den Twitch-Chat, dann verdienst du wieder ${n} pro Minute.`;
 }
+/** Kurzfassung für „Ich“ – Münzstand und Rate stehen schon in der Leiste. */
+export const activeText = (me) => (!Number(me?.coinsPerMinute) ? '' : me.earning ? `Münzen laufen noch ${fmt(me.activeMinutesLeft)} Min.` : 'Gerade keine Münzen – schreib etwas in den Chat');
 export const rateHtml = (me) => `<span class="coin-rate${me?.earning ? '' : ' idle'}" data-live-rate title="${esc(rateTitle(me))}">${esc(rateText(me))}</span>`;
 export function updateRate(me) {
   document.querySelectorAll('[data-live-rate]').forEach((el) => {

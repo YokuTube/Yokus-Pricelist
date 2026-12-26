@@ -14,7 +14,7 @@ export function getStreamPrefs() {
   return {
     player: p?.player !== false, chat: p?.chat !== false,
     // Handy (< 700 px), noch keine eigene Wahl: Stream & Chat zunächst eingeklappt
-    collapsed: typeof p?.collapsed === 'boolean' ? p.collapsed : window.innerWidth < 700,
+    collapsed: typeof p?.collapsed === 'boolean' ? p.collapsed : window.innerWidth < 700 || window.innerHeight < 500,   // Handy, auch quer: zugeklappt starten
     pos: POS.includes(p?.pos) ? p.pos : null,                 // null = Zuschauer hat nie gewählt → Automatik
     w: Number.isFinite(p?.w) ? p.w : null,
     h: Number.isFinite(p?.h) ? p.h : null,                     // Höhe der Leiste in Lage „Unten“

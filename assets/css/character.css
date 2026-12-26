@@ -173,6 +173,12 @@
 
 /* --- Aktionsblock am fremden Kolonisten --- */
 .act-block { padding: 10px 12px 12px; margin: 10px 0; }
+.ab-op { display: inline-flex; flex-wrap: wrap; gap: 0 14px; margin-left: 14px; font-size: .85rem; }
+.ab-op:empty { display: none; }
+.ab-op b.rel-op { font-variant-numeric: tabular-nums; }
+.ab-op b.rel-op.neutral { color: var(--muted); }
+.ab-op b.rel-op.good { color: var(--good); }
+.ab-op b.rel-op.doom { color: var(--doom); }
 .ab-head { font-size: .9rem; color: var(--muted); margin-bottom: 8px; }
 .ab-head b { color: var(--text); }
 .ab-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
@@ -297,7 +303,7 @@
 
 /* Charakter-Kopf kompakt (gewinnt gegen die Größen im Handy-Block durch höhere Spezifität) */
 .ch .ch-hero { position: relative; }
-.ch .ch-hero .ch-id { padding-right: 40px; }
+.ch .ch-hero .ch-id { padding-right: 92px; }
 .ch .ch-hero .ch-portrait, .ch .ch-hero .ch-art { width: 72px; height: 72px; }
 .ch .ch-share { position: absolute; top: 4px; right: 6px; margin: 0; padding: 0; min-width: 44px; min-height: 44px; display: grid; place-items: center; font-size: 1.25rem; text-decoration: none; }
 .want-list li.want { grid-template-columns: minmax(0, 1fr); }
@@ -319,9 +325,40 @@
 /* Herkunft als Chip, nicht als hohes Oval */
 .orow dd .trait.story { display: inline-block; max-width: 100%; min-height: 40px; padding: 7px 14px; border-radius: var(--radius); text-align: left; line-height: 1.35; overflow-wrap: anywhere; }
 
-/* Zwei Porträts nebeneinander statt untereinander */
+/* Seit du weg warst (since.js) */
+.since { display: grid; gap: 8px; margin-bottom: 12px; padding: 6px 8px 12px 14px; border-top-color: var(--accent); }
+.sw-head { display: flex; align-items: center; gap: 4px 10px; }
+.sw-head h2 { font-size: 1.05rem; }
+.sw-x { margin-left: auto; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.sw-chips, .sw-story { list-style: none; margin: 0; padding: 0; }
+.sw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sw-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: .85rem; font-weight: 600; overflow-wrap: anywhere; }
+.sw-chip.good { color: var(--good); }
+.sw-chip.bad { color: var(--bad); }
+.sw-chip.accent { border-color: var(--accent); }
+.sw-story { display: grid; gap: 4px; padding-right: 8px; }
+
+/* Handy: Kopf kompakt – Bilder links, Name und Zustand daneben, Rest in ganzer Breite; Kacheln zu viert */
 @media (max-width: 640px) {
-  .ch-hero { grid-template-columns: minmax(0, 1fr); }
-  .ch-pics { flex-direction: row; gap: 10px; }
-  .ch-portrait, .ch-art { width: 96px; height: 96px; }
+  .ch .ch-hero { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px; }
+  .ch .ch-hero .ch-id { display: contents; }
+  .ch .ch-hero .ch-pics { grid-row: 1 / span 3; flex-direction: row; gap: 6px; }
+  .ch .ch-hero .ch-portrait, .ch .ch-hero .ch-art { width: 64px; height: 64px; }
+  .ch .ch-hero :is(.ch-name, .ch-sub, .ch-state) { grid-column: 2 / -1; margin: 0; }
+  .ch .ch-hero .ch-name { font-size: 1.25rem; line-height: 1.2; }
+  .ch .ch-hero .ch-state { grid-row: 3; align-self: start; font-size: .85rem; }
+  .ch .ch-hero :is(.ch-meta, .ch-ideo) { grid-column: 1 / -1; margin: 0; font-size: .85rem; }
+  .ch .ch-hero .ch-meta { margin-top: 6px; }
+  .ch .ch-hero .ch-badges { grid-column: 1 / 3; align-self: center; margin: 0; }
+  .ch .ch-hero .ch-tools { grid-column: 3; display: flex; }
+  .ch .ch-hero .ch-share { position: static; }
+  .ch .ch-hero .ch-bars { margin-top: 0; }
+  .ch-panel { gap: 14px; padding: 12px; }
+  .ch-panel .page-subs { margin: 0; }
+  .act-block { margin: 0; }
+  .ab-op { display: flex; margin: 2px 0 0; }
+  .ab-grid { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+  .act-tile, .act-tile.tutor-toggle { min-height: 62px; padding: 4px 2px; }
+  .act-tile .at-ico { font-size: 1.35rem; }
+  .act-tile .at-lab { font-size: .7rem; }
 }

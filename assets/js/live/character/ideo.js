@@ -25,8 +25,7 @@ function html(p) {
     `<div class="ideo-role">${ideoItem('ir:' + n, esc(r.label), r.desc, r.holders?.length ? ` <span class="small muted">· ${r.holders.map((h, k) => { const id = r.holderIds?.[k] || null; return id && id !== (keyOf(p)) ? xrefHtml(h, id, true) : linkText(h, { span: true, skip: keyOf(p) }); }).join(', ')}</span>` : ' <span class="small muted">· unbesetzt</span>')}</div>`).join('')) : '';
   const rituals = i.rituals?.length ? section('Rituale', `<div class="traits">${i.rituals.map((r, n) => ideoItem('it:' + n, esc(r.label), r.desc)).join('')}</div>`) : '';
   const about = `<p class="small muted" style="margin:6px 0 0">${esc(i.name)}${i.culture ? ` · Kultur: ${esc(i.culture)}` : ''} · ${fmt(i.followers)} Anhänger in der Kolonie${i.primary ? ' · Hauptglaube der Kolonie' : ''}</p>`;
-  return head + about + (i.desc ? `<p class="ideo-desc">${esc(i.desc)}</p>` : '') + memes + precepts + roles + rituals
-    + '<p class="small muted trait-hint">Tippe auf einen Eintrag für die Beschreibung.</p>';
+  return head + about + (i.desc ? `<p class="ideo-desc">${esc(i.desc)}</p>` : '') + memes + precepts + roles + rituals;
 }
 
 export const panel = {

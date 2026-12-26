@@ -33,27 +33,27 @@ function showcase(data) {
   const wPick = wPref.map((d) => data.weather.find((w) => w.defName === d)).filter(Boolean);
   data.weather.forEach((w) => { if (wPick.length < 3 && !wPick.includes(w)) wPick.push(w); });
   const chips = (arr) => `<div class="cmd-row">${arr.join('')}</div>`;
-  const card = (title, tab, desc, body, more) => `
-    <article class="card show-card"><h3><a href="#/${tab}">${icon(tab, 20)}${esc(title)}</a></h3><p>${esc(desc)}</p>${body}${more ? `<a class="more" href="#/${tab}">${esc(more)} →</a>` : ''}</article>`;
+  const card = (title, tab, body, more) => `
+    <article class="card show-card"><h3><a href="#/${tab}">${icon(tab, 20)}${esc(title)}</a></h3>${body}${more ? `<a class="more" href="#/${tab}">${esc(more)} →</a>` : ''}</article>`;
   const out = [];
-  if (itemPick.length) out.push(card('Items kaufen', 'items', 'Rohstoffe, Medizin, Waffen und mehr – direkt in die Kolonie oder an deinen Pawn.',
+  if (itemPick.length) out.push(card('Items kaufen', 'items',
     itemPick.map((i) => showItemRow(i)).join(''), `Alle ${fmt(sold.length)} Items ansehen`));
-  if (evPick.length) out.push(card('Events auslösen', 'events', 'Gutes wie Schlechtes passiert sofort im Spiel – für Coins.',
+  if (evPick.length) out.push(card('Events auslösen', 'events',
     evPick.map((e) => eventRow(e)).join(''), `Alle ${fmt(data.events.length)} Events ansehen`));
-  if (wPick.length) out.push(card('Wetter ändern', 'wetter', 'Vom Sonnenschein bis zum Sturm.',
+  if (wPick.length) out.push(card('Wetter ändern', 'wetter',
     wPick.map((w) => uniRow(esc(cap(w.label)), esc(w.text || ''), w.cost, '!weather ' + w.cmdName, '', weatherPic(w.defName, w.label, w.karma, 44, w.text))).join(''), `Alle ${fmt(data.weather.length)} Wetterlagen ansehen`));
   const own = [['!mypawn', '!mypawn'], ['!genderswap', '!genderswap'], ['!sethair list', '!sethair list'], ['!dyehair list', '!dyehair list'], ['!addtrait', '!addtrait ']]
     .filter(([, c]) => on(c.trim().split(' ')[0].slice(1)));
-  if (own.length) out.push(card('Deinen Pawn gestalten', 'befehle', 'Aussehen, Eigenschaften und Werte deines Kolonisten ändern und ansehen.',
+  if (own.length) out.push(card('Deinen Pawn gestalten', 'befehle',
     chips(own.map(([l, c]) => pickBtn(l, c))), 'Alle Befehle ansehen'));
   const soc = [['!duel Name', '!duel '], ['!flirt', '!flirt'], ['!deeptalk', '!deeptalk'], ['!chitchat', '!chitchat'], ['!buildrapport', '!buildrapport']]
     .filter(([, c]) => on(c.trim().slice(1)));
-  if (soc.length) out.push(card('Mit anderen Pawns', 'befehle', 'Plaudern, flirten, heiraten – oder zum Faustkampf herausfordern.',
+  if (soc.length) out.push(card('Mit anderen Pawns', 'befehle',
     chips(soc.map(([l, c]) => pickBtn(l, c))), 'Soziales & Duelle ansehen'));
   const team = [on('goal') ? ['!goal', '!goal'] : null, on('vote') ? ['Abstimmung: einfach die Zahl schreiben', '2'] : null].filter(Boolean);
-  if (team.length) out.push(card('Gemeinsam mit dem Chat', 'befehle', 'Abstimmen, welches Event als Nächstes kommt, und gemeinsame Ziele erreichen.',
+  if (team.length) out.push(card('Gemeinsam mit dem Chat', 'befehle',
     chips(team.map(([l, c]) => pickBtn(l, c))), 'Mehr ansehen'));
-  out.push(card('Rassen & Eigenschaften', 'rassen', `Such dir aus ${fmt(data.races.length)} Rasse(n) mit ihren Xenotypen deinen Pawn aus und gib ihm unter ${fmt(data.traits.length)} Eigenschaften die passende.`,
+  out.push(card('Rassen & Eigenschaften', 'rassen',
     chips([pickBtn('!join', '!join'), pickBtn('!races', '!races')]), 'Rassen ansehen'));
   return out.join('');
 }
@@ -102,15 +102,13 @@ export function startView(data) {
   const sold = data.items.filter((i) => i.enabled);
   const html = `
     <section class="card uni">
-      <label for="u-search" class="uni-label">Was willst du tun? Einfach suchen:</label>
-      <input class="search" type="search" id="u-search" placeholder="z. B. heilen, Regen, Waffe, Heirat, Pawn …" autocomplete="off" enterkeyhint="search">
+      <input class="search" type="search" id="u-search" aria-label="Alles durchsuchen" placeholder="Suchen: heilen, Regen, Waffe …" autocomplete="off" enterkeyhint="search">
       <div id="u-results" aria-live="polite"></div>
     </section>
 
     <p id="welcome-show" class="small" style="margin:10px 0 0" hidden><button type="button" class="linklike" id="welcome-show-btn">Einführung wieder anzeigen</button></p>
     <section class="card hero" id="welcome" style="margin-top:14px">
       <div class="ev-top"><h2>Willkommen im Yokus Store</h2><button type="button" class="btn small-btn" id="welcome-hide" title="Blendet die Einführung aus. Du kannst sie jederzeit wieder einblenden.">Ausblenden</button></div>
-      <p class="intro" style="margin:0">Hier siehst du, was du im Stream mit deinen Coins machen kannst: Items kaufen, Events und Wetter auslösen und deinen eigenen Kolonisten steuern. Nichts auswendig lernen – vier Schritte genügen:</p>
       ${introCardsHtml()}
     </section>
 
@@ -121,8 +119,7 @@ export function startView(data) {
       ${['!join', '!bal', '!mypawn', '!mypawn needs', '!lookup item steel', '!event list', '!commands'].map((c) => cmdBtn(c)).join('')}
     </div>
 
-    <h2 class="section-title">Das ist möglich</h2>
-    <p class="intro" style="margin-top:-4px">Ein Blick ins Schaufenster – tippe auf einen Befehl, um ihn zu kopieren, oder auf die Überschrift für die ganze Liste.</p>
+    <h2 class="section-title">Beispiele</h2>
     <div class="grid cols-2">${showcase(data)}</div>
 
     <h2 style="margin:22px 0 10px;font-size:1.15rem">Kurz erklärt</h2>

@@ -195,7 +195,13 @@ footer { border-top: 1px solid var(--border); padding: 20px 0 40px; color: var(-
 
 /* ---------- Handy ---------- */
 @media (max-width: 640px) {
-  .brand h1 { font-size: 1.25rem; }
+  .site-header { padding: 4px 0; }
+  .site-header .wrap { gap: 8px; }
+  .brand { gap: 8px; min-width: 0; }
+  .brand .emblem { width: 28px; height: 28px; }
+  .brand h1 { font-size: 1.1rem; white-space: nowrap; }
+  .header-actions { gap: 8px; }
+  main { padding-top: 12px; }
   .updated { display: none; }
   .grid.cols-2 { grid-template-columns: 1fr; }
   .tab { padding: 0 12px; }
@@ -273,6 +279,13 @@ footer { border-top: 1px solid var(--border); padding: 20px 0 40px; color: var(-
 .tabs-bar .tabs.more-right { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
 .tabs-bar .tabs.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 88%, transparent); mask-image: linear-gradient(to right, transparent, #000 10%, #000 88%, transparent); }
 .tabs-bar .tabs.more-left:not(.more-right) { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%); mask-image: linear-gradient(to right, transparent, #000 12%); }
+
+/* Handy: Name klein unter jedem Symbol */
+@container tabsbar (max-width: 700px) {
+  .tabs-bar .tab { flex-direction: column; justify-content: center; gap: 1px; min-width: 56px; min-height: 50px; padding: 0 7px; }
+  .tabs-bar .tab > span, .tabs-bar .tab:not([aria-current]) > span { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: .7rem; line-height: 1.2; }
+  .tabs-bar .tab .ico { width: 20px; height: 20px; }
+}
 
 /* Lange Mod-Namen in Chips (z. B. Traits-Karten) dürfen umbrechen – sonst Querscroll am Handy */
 .card .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -11,3 +11,7 @@ Offizielle Einbettung, Kanal `dasyoku`, auf allen Reitern gleich. `#/stream` (al
 - In der Seitenlage scrollt `<body>` statt des Fensters: Bildlauf immer über `scrollPageTo()`/`scrollTopNow()` aus `core/dom.js`.
 - Der Player startet nie von selbst (kein doppelter Ton). Eingeklappt läuft er klein unten rechts weiter. Ist beides geschlossen, bleibt eine schmale Zeile zum Wiederfinden.
 - Der Streamer kann alles abschalten (`stream: false` in `live.json` → `live.streamAllowed()`).
+
+## Handy
+- „▶ Stream klein“ startet mit einem Tipp das kleine Fenster (`body.stream-mini`). Seine Knöpfe stehen neben dem Bild, nie darüber.
+- Alles, was unten schwebt (Abstimmung, Duell, Hinweise, Dialoge, „nach oben“), rückt über `--mini-b` nach oben. Neues Schwebendes dort in `stream.css` mit eintragen; der Test „Handy: Stream klein …“ prüft Überdeckungen.

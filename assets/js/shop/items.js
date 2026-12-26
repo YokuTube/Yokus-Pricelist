@@ -146,7 +146,8 @@ export function itemsView(data) {
       last.insertAdjacentHTML('afterend', itemRow(it, news));
       markCosts(host);
       t.setAttribute('aria-expanded', 'true');
-      host.querySelector('.item-detail')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const detail = host.querySelector('.item-detail');   // kurz warten: „Sofort kaufen“ kommt erst noch dazu (buy.js) und soll mit ins Bild
+      setTimeout(() => detail?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 120);
     });
     const onFav = () => { if (flags.has('__fav')) apply(); };
     $('#i-search').addEventListener('input', debounce(apply));

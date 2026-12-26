@@ -22,8 +22,7 @@ function html(p) {
   const key = keyOf(p);
   const btn = (k, label) => `<button type="button" class="seg${logKind === k ? ' on' : ''}" data-logkind="${k}" aria-pressed="${logKind === k}">${label}</button>`;
   return `<div class="log-switch">${btn('social', 'Unterhaltungen')}${btn('combat', 'Kämpfe')}</div>
-    <div class="log-host" data-key="${esc(key)}:${logKind}" data-morph-keep data-logfor="${esc(key)}">${logCache.has(key) ? logListHtml(logCache.get(key), key) : '<div class="empty">Lade …</div>'}</div>
-    <p class="small muted">Die letzten Einträge aus dem Spiel-Log, neueste zuerst.</p>`;
+    <div class="log-host" data-key="${esc(key)}:${logKind}" data-morph-keep data-logfor="${esc(key)}">${logCache.has(key) ? logListHtml(logCache.get(key), key) : '<div class="empty">Lade …</div>'}</div>`;
 }
 
 function start({ host }) {

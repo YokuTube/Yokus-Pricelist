@@ -38,8 +38,7 @@ function memorialsHtml(list, today) {
 }
 
 export function gedenkenView() {
-  const html = `<div class="live-page"><h2 class="section-title" style="margin:0 0 6px">Gedenken</h2>
-    <p class="small muted" style="margin:0 0 14px">Die Kolonisten, die gefallen sind, bleiben hier in Erinnerung.</p>
+  const html = `<div class="live-page"><h2 class="section-title" style="margin:0 0 14px">Gedenken</h2>
     <div id="memo-host"><div class="empty">Lade …</div></div></div>`;
   function bind(root) {
     const host = root.querySelector('#memo-host');

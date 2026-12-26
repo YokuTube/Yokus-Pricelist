@@ -31,6 +31,9 @@ export function openStreamBar() {
 // Nach jeder Änderung (Einstellung, Live-Status) aufrufen. Ändert nur Klassen/hidden, lädt nichts neu.
 export function syncStreamDock() {
   syncInner();
+  const d = $('stream-dock'), mini = !!d && !d.hidden && d.classList.contains('mini');
+  document.body.classList.toggle('stream-mini', mini);   // schwebende Hinweise weichen dem kleinen Fenster aus
+  if ($('stream-small')) $('stream-small').hidden = mini || $('stream-strip').hidden;
   initHandles();
   applyLayout();
 }
@@ -51,17 +54,17 @@ function syncInner() {
     // Beides geschlossen: schmale Zeile bleibt stehen, damit man es wiederfindet (Nutzerwunsch)
     if (d.dataset.ready) { d.innerHTML = ''; delete d.dataset.ready; }
     chatLoaded = false; d.hidden = true;
-    bind(wrap, d);
+    bind(wrap);
     wrap.classList.add('collapsed');
     $('stream-toolbar').hidden = true;
     $('stream-strip').hidden = false;
     $('stream-strip').dataset.restore = '1';
-    $('stream-strip').querySelector('.stream-strip-text').textContent = '▶ Stream & Chat zeigen';
+    $('stream-strip').querySelector('.stream-strip-text').textContent = 'Stream & Chat';
     return;
   }
   delete $('stream-strip').dataset.restore;
   if (!d.dataset.ready) build(d);
-  bind(wrap, d);
+  bind(wrap);
 
   const open = !p.collapsed;
   const player = d.querySelector('.stream-player');
@@ -73,7 +76,9 @@ function syncInner() {
     chat.querySelector('.stream-chat-frame').innerHTML = `<iframe src="${esc(chatSrc())}" title="Twitch-Chat von ${CHANNEL}"></iframe>`;
   }
   if (!p.chat && chatLoaded) { chatLoaded = false; chat.querySelector('.stream-chat-frame').innerHTML = ''; }
-  if (!playing && !player.querySelector('.stream-start')) player.querySelector('.stream-frame').innerHTML = startButton();
+  const frame = player.querySelector('.stream-frame');   // iframe nur einmal einsetzen, sonst lädt der Stream neu
+  if (playing && !frame.querySelector('iframe')) frame.innerHTML = playerFrame();
+  else if (!playing && !frame.querySelector('.stream-start')) frame.innerHTML = startButton();
 
   d.classList.toggle('mini', !open && playing);
   d.classList.toggle('has-player', p.player);
@@ -84,7 +89,7 @@ function syncInner() {
   $('stream-toolbar').hidden = !open;
   $('stream-strip').hidden = open;
   $('stream-strip').querySelector('.stream-strip-text').innerHTML =
-    playing ? '<i class="stream-dot" aria-hidden="true"></i>Stream läuft – aufklappen' : 'Stream – aufklappen';
+    playing ? '<i class="stream-dot" aria-hidden="true"></i>Stream läuft' : 'Stream & Chat';
   // Umschalter: geschlossenes lässt sich direkt in der Leiste wieder zeigen
   const cb = wrap.querySelector('[data-stream-chat-close]'), pb = wrap.querySelector('[data-stream-player-close]');
   cb.textContent = p.chat ? 'Chat ✕' : 'Chat zeigen'; cb.title = p.chat ? 'Chat schließen' : 'Chat wieder zeigen';
@@ -92,6 +97,8 @@ function syncInner() {
   cb.classList.toggle('off', !p.chat); pb.classList.toggle('off', !p.player);
   wrap.querySelector('.stream-popout').hidden = !p.chat;
 }
+
+const playerFrame = () => `<iframe src="${esc(playerSrc())}" title="Stream von ${CHANNEL}" allow="autoplay; fullscreen"></iframe>`;
 
 function startButton() {
   return `<button type="button" class="stream-start" data-stream-start>
@@ -107,7 +114,7 @@ function build(d) {
     <div class="stream-player">
       <div class="stream-frame"></div>
       <div class="stream-mini-bar">
-        <button type="button" class="stream-mini-btn" data-stream-expand title="Leiste aufklappen" aria-label="Leiste aufklappen">Groß</button>
+        <button type="button" class="stream-mini-btn" data-stream-expand title="Groß, mit Chat" aria-label="Stream groß zeigen">Groß</button>
         <button type="button" class="stream-mini-btn" data-stream-stop title="Stream beenden" aria-label="Stream beenden">✕</button>
       </div>
     </div>
@@ -118,7 +125,7 @@ function build(d) {
     </div>`;
 }
 
-function bind(wrap, d) {
+function bind(wrap) {
   if (bound) return; // Klick-Handler nur einmal, auch wenn der Inhalt neu aufgebaut wird
   bound = true;
   const update = (patch) => { patchStreamPrefs(patch); syncStreamDock(); };
@@ -126,10 +133,9 @@ function bind(wrap, d) {
   wrap.addEventListener('click', (e) => {
     const t = (sel) => e.target.closest(sel);
     if (t('[data-stream-start]')) {
-      playing = true;
-      d.querySelector('.stream-frame').innerHTML =
-        `<iframe src="${esc(playerSrc())}" title="Stream von ${CHANNEL}" allow="autoplay; fullscreen"></iframe>`;
-      syncStreamDock();
+      playing = true; syncStreamDock();
+    } else if (t('[data-stream-mini]')) {   // ein Tipp: Stream läuft sofort im kleinen Fenster
+      playing = true; update({ player: true, collapsed: true });
     } else if (t('[data-stream-stop]')) {
       playing = false; syncStreamDock();
     } else if (t('[data-stream-player-close]')) {

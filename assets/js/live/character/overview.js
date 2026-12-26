@@ -18,7 +18,7 @@ function html(p) {
     const open = trs.find((t) => t.label === ui.open);
     traits = section('Eigenschaften', `<div class="traits">${trs.map((t) =>
       `<button type="button" class="trait" data-trait="${esc(t.label)}" aria-expanded="${t === open}" title="${esc(t.desc)}">${t.def ? `<span class="tr-sym" data-pickey="tr_${esc(t.def)}_${Number(t.degree) || 0}" data-pcls="tr-img sm" data-psize="28"></span>` : ''}${esc(t.label)}</button>`).join('')}</div>
-      ${open ? `<p class="trait-desc"><b>${esc(open.label)}:</b> ${esc(open.desc)}</p>` : '<p class="small muted trait-hint">Tippe auf eine Eigenschaft, um sie zu lesen.</p>'}`);
+      ${open ? `<p class="trait-desc"><b>${esc(open.label)}:</b> ${esc(open.desc)}</p>` : ''}`);
   }
   const bonds = (p.bonds || []).length ? `<p class="bonds"><span class="heart" aria-hidden="true">♥</span> Gebunden an: <b>${p.bonds.map((b) => bondLink(b)).join(', ')}</b></p>` : '';
   return bonds + needs + skills + traits || '<div class="empty">Keine Angaben.</div>';

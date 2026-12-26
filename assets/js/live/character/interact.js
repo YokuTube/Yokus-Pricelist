@@ -4,6 +4,7 @@ import * as live from '../api.js';
 import { esc } from '../ui.js';
 import { actBtn, tileBtn, isMine } from '../actions.js';
 import { game } from '../game-info.js';
+import { opinionHtml } from './opinion.js';
 
 /** Kachel „Loben“ (für fremde Kolonisten). */
 function praiseBtnHtml(p) {
@@ -67,7 +68,7 @@ export function actionBlockHtml(p) {
   if (mean.length) mean[0] = mean[0].replace('class="act-tile foe', 'class="act-tile foe sep');   // rote Kacheln beginnen eine neue Zeile
   const all = [...nice, ...mean];
   if (!all.length) return '';
-  return `<div class="card act-block"><div class="ab-head">Mit <b>${esc(p.name)}</b> …</div><div class="ab-grid">${all.join('')}</div>${tutorBox(p)}</div>`;
+  return `<div class="card act-block"><div class="ab-head">Mit <b>${esc(p.name)}</b> …<span class="ab-op">${opinionHtml(p)}</span></div><div class="ab-grid">${all.join('')}</div>${tutorBox(p)}</div>`;
 }
 
 /** Klick auf „Nachhilfe“ (auf-/zuklappen). true = behandelt. */

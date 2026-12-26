@@ -51,7 +51,7 @@ export function ensureBadgeLog(host) {
   const p = host._pawn;
   if (!p) return;
   const key = keyOf(p);
-  if (!key || logCache.has(key) || host._badgeLog === key) return;
+  if (!key || logCache.has(key) || host._badgeLog === key || host._opinionOf === key) return;
   host._badgeLog = key;
   live.getJson('/api/log/' + encodeURIComponent(key)).then((r) => {
     if (r.status === 200 && r.data) { logCache.set(key, r.data); refreshBadges(host); }
@@ -73,7 +73,7 @@ export function heroHtml(p) {
       ${p.ideo ? `<div class="ch-ideo" title="Überzeugung ${Math.round(p.ideo.certainty || 0)} %">☯ <b>${esc(p.ideo.name)}</b>${p.ideo.role ? ` · ${esc(p.ideo.role)}` : ''} · ${Math.round(p.ideo.certainty || 0)} % überzeugt</div>` : ''}
       <div class="ch-state"><span class="badge ${STATE_BADGE[p.state] || 'neutral'}">${esc(p.stateLabel || p.state)}</span>${p.job ? `<span class="ch-job">${esc(p.job)}</span>` : ''}</div>
       <div class="ch-badges">${badgesInner(p)}</div>
-      ${p.id || p.user ? `<button type="button" class="linklike ch-share" data-share="${esc(p.id || p.user)}" title="Link zu diesem Kolonisten kopieren" aria-label="Link kopieren"><span aria-hidden="true">🔗</span></button>` : ''}<button type="button" class="linklike ch-share ch-cardbtn" data-sharecard title="Als Bild speichern oder teilen" aria-label="Kolonisten-Karte als Bild"><span aria-hidden="true">🖼️</span></button>
+      <div class="ch-tools">${p.id || p.user ? `<button type="button" class="linklike ch-share" data-share="${esc(p.id || p.user)}" title="Link zu diesem Kolonisten kopieren" aria-label="Link kopieren"><span aria-hidden="true">🔗</span></button>` : ''}<button type="button" class="linklike ch-share ch-cardbtn" data-sharecard title="Als Bild speichern oder teilen" aria-label="Kolonisten-Karte als Bild"><span aria-hidden="true">🖼️</span></button></div>
     </div>
     <div class="ch-bars">${barRow('Gesundheit', p.healthPct)}${mood}</div>
   </div>`;

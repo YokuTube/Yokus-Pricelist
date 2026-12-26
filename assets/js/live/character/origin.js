@@ -14,8 +14,7 @@ function html(p) {
     return `<div class="orow"><dt>${esc(k)}</dt><dd><button type="button" class="trait story" data-trait="${esc(key)}" aria-expanded="${open}" title="${esc(desc)}">${esc(title)}</button>
       ${open ? `<p class="trait-desc">${esc(desc)}</p>` : ''}</dd></div>`;
   };
-  const hint = p.childhoodDesc || p.adulthoodDesc ? '<p class="small muted trait-hint">Tippe auf Kindheit oder Erwachsenenleben, um die Geschichte zu lesen.</p>' : '';
-  return section('Herkunft', `<dl class="origin">${story('Kindheit', p.childhood, p.childhoodDesc)}${story('Erwachsenenleben', p.adulthood, p.adulthoodDesc)}${row('Aufenthalt', p.location)}${row('Besiegte Gegner', p.kills != null ? fmt(p.kills) : null)}</dl>${hint}`);
+  return section('Herkunft', `<dl class="origin">${story('Kindheit', p.childhood, p.childhoodDesc)}${story('Erwachsenenleben', p.adulthood, p.adulthoodDesc)}${row('Aufenthalt', p.location)}${row('Besiegte Gegner', p.kills != null ? fmt(p.kills) : null)}</dl>`);
 }
 
 export const panel = { id: 'origin', label: 'Herkunft', ico: '🏡', html };

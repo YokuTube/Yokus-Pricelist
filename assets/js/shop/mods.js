@@ -5,7 +5,7 @@ import { norm, pagedList } from './parts.js';
 
 export function modsView(data) {
   const html = `
-    <p class="intro">Diese Mods sind im Spiel aktiv (<strong>${fmt(data.mods.length)}</strong>). Items, Events und Eigenschaften stammen oft aus ihnen.</p>
+    <p class="intro"><strong>${fmt(data.mods.length)}</strong> aktive Mods</p>
     <div class="toolbar"><input class="search" type="search" id="m-search" placeholder="Mod suchen …" autocomplete="off" enterkeyhint="search"></div>
     <div id="m-count" class="result-count"></div>
     <div id="m-list" class="grid cols-2"></div>`;

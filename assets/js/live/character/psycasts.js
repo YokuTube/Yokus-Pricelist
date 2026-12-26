@@ -40,7 +40,7 @@ function html(p) {
     const sel = abilities.find((a) => ui.open === 'pa:' + a.id);
     const info = sel ? `<div class="isk-info"><b>${esc(sel.label)}</b> <span class="small muted">Stufe ${fmt(sel.level)}</span>
       ${(sel.prereqs || []).length ? `<div class="small muted">Braucht: ${esc(sel.prereqs.map((x) => names.get(x) || x).join(', '))}</div>` : ''}
-      <p class="isk-desc">${esc(sel.desc)}</p></div>` : '<p class="small muted trait-hint">Tippe auf einen Psycast für die Beschreibung.</p>';
+      <p class="isk-desc">${esc(sel.desc)}</p></div>` : '';
     body = `<p class="ideo-desc">${esc(path.desc)}</p>${!own && path.locked ? `<p class="small muted">🔒 ${esc(path.locked)}</p>` : ''}
       <div class="psy-grid">${rows}</div>
       <p class="small muted isk-legend"><i class="lg learned"></i>gelernt <i class="lg learnable"></i>lernbar <i class="lg locked"></i>gesperrt</p>${info}`;

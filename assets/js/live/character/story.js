@@ -24,8 +24,7 @@ function storyHtml(list, skip) {
 function html(p) {
   const key = keyOf(p);
   const cached = logCache.get(key);
-  return `<div class="story-host" data-key="${esc(key)}" data-morph-keep data-logfor="${esc(key)}">${cached ? storyHtml(cached.story, key) : '<div class="empty">Lade …</div>'}</div>
-    <p class="small muted">Die Erinnerungen dieses Kolonisten, neueste zuerst.</p>`;
+  return `<div class="story-host" data-key="${esc(key)}" data-morph-keep data-logfor="${esc(key)}">${cached ? storyHtml(cached.story, key) : '<div class="empty">Lade …</div>'}</div>`;
 }
 
 function start({ host }) {

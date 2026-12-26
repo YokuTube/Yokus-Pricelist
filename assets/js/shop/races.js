@@ -17,7 +17,6 @@ export function racesView(data) {
         <li>Pro Zuschauer gibt es einen Pawn. Xenotypen brauchen das Biotech-DLC.</li>
       </ul>
     </details>
-    <p class="intro"><strong>Tippe auf eine Kachel</strong> – du siehst die Beschreibung und den passenden Befehl zum Kopieren.</p>
     ${data.races.length > 1 ? `<div class="rc-filter" id="rc-filter" role="group" aria-label="Rasse wählen"><button type="button" class="chip-btn" aria-pressed="true" data-race="">Alle</button>${data.races.map((r) => `<button type="button" class="chip-btn" aria-pressed="false" data-race="${esc(r.key)}">${esc(r.name)}</button>`).join('')}</div>` : ''}
     <div id="r-list">
       ${data.races.length ? data.races.map((r) => raceSection(r)).join('') : '<div class="empty">Keine Rassen freigeschaltet.</div>'}

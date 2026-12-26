@@ -25,8 +25,7 @@ function html(p) {
   const key = keyOf(p);
   return `<div class="st-host" data-key="${esc(key)}" data-morph-keep data-statsfor="${esc(key)}">
     <input type="search" class="input st-search" placeholder="Wert suchen, z. B. Fruchtbarkeit" value="${esc(statsFilter)}" aria-label="Wert suchen">
-    <div class="st-body">${statsBody(key)}</div>
-    <p class="small muted trait-hint">Alle Werte wie in der Infokarte im Spiel. Antippen/Hover zeigt die Erklärung.</p></div>`;
+    <div class="st-body">${statsBody(key)}</div></div>`;
 }
 
 function start({ host }) {

@@ -74,7 +74,7 @@ function renderVote() {
   voteEl.classList.toggle('min', min);
   if (min) {
     stopVoteTick();
-    morph(voteEl, `<button type="button" class="vote-pill" data-vote-toggle aria-expanded="false" title="Abstimmung aufklappen">🗳 ${isFrage(voteState) ? 'Frage' : 'Abstimmung'} · noch ${voteLeft()} s <span aria-hidden="true">▴</span></button>`);
+    morph(voteEl, `<button type="button" class="vote-pill" data-vote-toggle aria-expanded="false" title="Abstimmung aufklappen">🗳 <span class="vp-w">${isFrage(voteState) ? 'Frage' : 'Abstimmung'} · noch</span> ${voteLeft()} s <span aria-hidden="true">▴</span></button>`);
     return;
   }
   morph(voteEl, `<button type="button" class="vote-min" data-vote-toggle aria-label="Abstimmung einklappen" title="Einklappen">▾</button>${voteHtml(voteState)}`);

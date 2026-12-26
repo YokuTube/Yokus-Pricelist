@@ -31,4 +31,6 @@ export function slug(s) {
 }
 
 export const fmt = (n) => { const v = Number(n || 0); return Number.isFinite(v) ? v.toLocaleString('de-DE') : '0'; };
+/** „1 Stunde“ / „3 Stunden“. */
+export const plural = (n, one, many) => `${fmt(n)} ${Number(n) === 1 ? one : many}`;
 export const days = (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`;

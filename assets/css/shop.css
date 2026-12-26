@@ -28,7 +28,6 @@
 .show-card h3 .ico { color: var(--accent); }
 .show-card h3 a { color: var(--text); text-decoration: none; }
 .show-card h3 a:hover { color: var(--accent); }
-.show-card p { margin: 0; color: var(--muted); font-size: .92rem; }
 .show-card .more { font-size: .88rem; }
 .more-wrap { text-align: center; margin-top: 16px; }
 .small-btn { min-height: 36px; padding: 0 12px; font-size: .85rem; color: var(--muted); flex-shrink: 0; }
@@ -96,7 +95,6 @@
 }
 
 /* Zentrale Suche auf der Startseite */
-.uni-label { display: block; font-weight: 600; margin-bottom: 8px; }
 .uni-sec { margin-top: 14px; }
 .uni-sec h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
 .uni-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }

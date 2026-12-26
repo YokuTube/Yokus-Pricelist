@@ -48,12 +48,10 @@
 .live-card { display: grid; gap: 10px; justify-items: start; }
 .live-card h2 { font-size: 1.15rem; }
 .live-card p { margin: 0; color: var(--muted); }
-.wallet { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.wallet-label { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
-.wallet-coins { font-size: 1.9rem; line-height: 1.2; }
-.wallet-coins .coin-ico { font-size: 1.5rem; }
-.wallet-karma { text-align: right; }
-.wallet-karma b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.wallet { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-bottom: 8px; color: var(--muted); font-size: .9rem; }
+.wallet b { color: var(--text); font-variant-numeric: tabular-nums; }
+.wallet-idle { color: var(--bad); font-weight: 600; }
+.wallet .notify-btn { margin-left: auto; }
 .ich-foot { margin: 14px 0 0; }
 .back { margin: 0 0 12px; }
 .back a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -80,7 +78,6 @@
   .brow { grid-template-columns: minmax(0, 10ch) minmax(0, 1fr) minmax(4ch, auto); gap: 4px 8px; }
   .ld-body { padding: 16px; }
   .ld-code code { font-size: 1.3rem; }
-  .wallet-coins { font-size: 1.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .live-badge i, .ld-spin { animation: none; }
@@ -157,7 +154,7 @@ body:has(dialog.live-dialog[open]) { overflow: hidden; }
 /* Abstimmungs-Kärtchen: unten, über allen Reitern (am Handy als Bottom-Sheet) */
 .vote-card { position: fixed; z-index: 45; left: 16px; bottom: 16px; width: min(380px, calc(100vw - 32px)); max-height: 60vh; overflow: auto; margin: 0; padding: 12px 14px; border-top: 3px solid var(--accent); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); display: grid; gap: 8px; }
 .vote-card[hidden] { display: none; }
-.vote-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.vote-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-right: 40px; }   /* Platz für den Einklapp-Knopf */
 .vote-head .vt-left { margin-left: auto; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
 .vote-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .vote-opt { display: grid; gap: 6px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
@@ -165,7 +162,6 @@ body:has(dialog.live-dialog[open]) { overflow: hidden; }
 .vote-note { margin: 0; }
 .vote-q { margin: 0; font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; padding-right: 40px; }
 .vote-total { margin: 0; text-align: right; }
-.vote-q-head { padding-right: 40px; }
 .vote-q-head .vt-left { margin-left: auto; }
 @media (max-width: 640px) {
   .vote-card { left: 0; right: 0; bottom: 0; width: auto; max-height: 42vh; border-radius: 12px 12px 0 0; }
@@ -178,14 +174,12 @@ body:has(dialog.live-dialog[open]) { overflow: hidden; }
 .live-alert.bad { border-color: var(--bad); }
 .live-alert.doom { border-color: var(--doom); color: var(--doom); }
 .live-alert.good { border-color: var(--good); color: var(--good); }
-.notify-btn { margin-top: 10px; min-height: 44px; width: 100%; }
 .ach { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: .78rem; font-weight: 600; }
 
 /* Münzen pro Minute */
 .coin-rate { margin-left: 6px; font-size: .78rem; font-weight: 700; color: var(--good); white-space: nowrap; }
 .coin-rate.idle { color: var(--muted); }
 .coin-rate:empty { display: none; }
-.wallet-rate { margin-top: 2px; max-width: 46ch; }
 
 /* Abstimmung einklappbar */
 .vote-card { position: fixed; }
@@ -237,6 +231,19 @@ body:has(dialog.live-dialog[open]) { overflow: hidden; }
   .live-game { gap: 4px; }
   .lg-chip { padding: 2px 7px; font-size: .8rem; }
   .lg-alarm { padding: 2px 6px; font-size: .85rem; }
+}
+
+/* Handy: Status und Münzen in einer Zeile; Wichtiges (Zustände) zuerst, der Rest lässt sich wischen */
+@media (max-width: 640px) {
+  .live-strip .live-in { flex-wrap: nowrap; min-height: 46px; gap: 6px; }
+  .live-badge { padding: 3px 8px; gap: 5px; font-size: .7rem; }
+  .live-game-slot { order: 0; flex: 1 1 0; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  .live-game-slot::-webkit-scrollbar { display: none; }
+  .live-game { width: max-content; min-height: 44px; padding-right: 20px; overflow: visible; }
+  .live-game .lg-alarm { order: -1; }
+  .live-sp, .live-me .live-name { display: none; }
+  .live-me { flex: none; gap: 6px; min-height: 40px; padding: 0 8px; }
+  .live-pawns { padding: 0 0 6px; }
 }
 
 /* Münz-Änderung steht neben der Zahl und überdeckt nichts */

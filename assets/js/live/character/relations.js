@@ -1,15 +1,12 @@
 // Bereich „Beziehungen“: Netz (Kolonist in der Mitte) und Listen Familie / Freunde & Rivalen.
 import { morph, reduceMotion } from '../../core/dom.js';
-import { esc, section, relSign, relTone } from '../ui.js';
+import { esc, section, relSign, relTone, relSentence } from '../ui.js';
 import { portraitHtml } from '../images.js';
 import { noteFullName } from '../xref.js';
 import { isMine } from '../actions.js';
 import { logCache, keyOf } from './state.js';
 import { pollLog } from './load.js';
 
-// Wie im Spiel: ab +20 Freund, ab −20 Rivale. In Worten statt Pfeilen, damit sofort klar ist, wer was über wen denkt.
-const relSentence = (subj, obj, v, du) => (v >= 20 ? `${subj} ${du ? 'magst' : 'mag'} ${obj}`
-  : v <= -20 ? `${subj} ${du ? 'kannst' : 'kann'} ${obj} nicht leiden` : `${subj} ${du ? 'bist' : 'ist'} ${obj === 'dich' ? 'dir' : obj} gegenüber neutral`);
 function relStatus(r) {
   const a = Number(r.opinion) || 0, b = Number(r.theirs) || 0;
   if (a >= 20 && b >= 20) return ['Freunde', 'good'];

@@ -102,6 +102,7 @@
 - `load.js` – Daten nachladen für einzelne Bereiche: einmalig (loadStatic) oder laufend aus /api/log/<id> (pollLog).
 - `log.js` – Bereich „Erlebnisse“: Unterhaltungen und Kampflog.
 - `mood.js` – Bereich „Stimmung“: Skala mit Zusammenbruch-Grenzen, Gedanken wie im Stimmungs-Reiter des Spiels.
+- `opinion.js` – „Mag dich“: was ein fremder Kolonist über den eigenen denkt und umgekehrt, im Kopf des Blocks „Mit <Name> …“.
 - `origin.js` – Bereich „Herkunft“: Kindheit, Erwachsenenleben, Aufenthalt.
 - `overview.js` – Bereich „Überblick“: Bedürfnisse, beste Fähigkeiten, Eigenschaften, gebundene Tiere.
 - `psycasts.js` – Bereich „Psycasts“ (Vanilla Psycasts Expanded): Pfade ("Stile") mit ihren Psycasts je Stufe; gelernt / lernbar / gesperrt.
@@ -109,6 +110,7 @@
 - `psyche.js` – Bereich „Psyche“ (RimPsyche): Persönlichkeit als Regler zwischen zwei Polen, Interessen als Balken, Liebe.
 - `relations.js` – Bereich „Beziehungen“: Netz (Kolonist in der Mitte) und Listen Familie / Freunde & Rivalen.
 - `share-card.js` – Kolonisten-Karte: der Kolonist als Bild zum Speichern oder Teilen (im Browser gezeichnet, nichts wird hochgeladen).
+- `since.js` – „Seit du weg warst“: vergleicht den eigenen Kolonisten mit dem Stand vom letzten Besuch (nur in diesem Browser gespeichert).
 - `skills.js` – Bereich „Fähigkeiten“ samt Expertise (Vanilla Skills Expanded).
 - `state.js` – Gemeinsamer Zustand der Charakter-Ansicht.
 - `stats.js` – Bereich „Alle Werte“ wie in der Infokarte des Spiels (/api/stats, nur solange offen; die Mod rechnet nur auf Anfrage).
