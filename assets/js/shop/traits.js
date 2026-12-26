@@ -33,14 +33,6 @@ export function traitsView(data) {
   const panel = traitPanel(data);
   const html = `
     ${panel.html}
-    <details class="help-box">
-      <summary>So änderst du die Eigenschaften deines Pawns</summary>
-      <ul>
-        <li><code>!addtrait Name</code> fügt eine hinzu, <code>!removetrait Name</code> entfernt eine, <code>!replacetrait alt neu</code> tauscht.</li>
-        <li>Ein Pawn kann nur eine begrenzte Anzahl haben, und manche Eigenschaften schließen einander aus (steht in der Karte).</li>
-        <li>Mehr zu einer Eigenschaft: <code>!trait Name</code>.</li>
-      </ul>
-    </details>
     <div class="toolbar">
       <input class="search" type="search" id="t-search" placeholder="Eigenschaft suchen …" autocomplete="off" enterkeyhint="search">
       <div class="filters-row kar-filter" id="t-tone" role="group" aria-label="Wirkung">

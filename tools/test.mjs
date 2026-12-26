@@ -12,7 +12,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SITE = 'http://localhost:8765', LIVE_PORT = 8799, LIVE = `http://127.0.0.1:${LIVE_PORT}`;
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const only = new RegExp(process.argv[2] || '.');
 
 const fake = spawn(process.platform === 'win32' ? 'python' : 'python3', [path.join(ROOT, 'tools/live-fake.py'), String(LIVE_PORT)], { stdio: 'ignore' });
@@ -78,7 +78,10 @@ for (const [size, label] of [[[390, 844], 'Handy'], [[1500, 900], 'PC']]) {
   test(`Alle Reiter öffnen ohne Fehler und ohne Querscrollen (${label})`, { size }, async ({ page, open, go }) => {
     await open('#/start', true);
     await page.waitForSelector('.live-strip:not([hidden])');
-    for (const id of await page.$$eval('.tab', (l) => l.map((a) => a.hash))) {
+    await go('#/mehr'); await page.waitForSelector('.more-tile');
+    const ids = await page.$$eval('.tab, a.more-tile', (l) => l.map((a) => a.hash));
+    expect(ids.length === 15 && await page.evaluate(() => { const t = document.querySelector('#tabs'); return t.scrollWidth <= t.clientWidth; }), 'alle Bereiche erreichbar, Reiter passen ohne Wischen');
+    for (const id of [...ids, '#/wetter']) {
       await go(id); await sleep(350);
       expect(!/nicht verfügbar/.test(await page.textContent('#view')), id + ' zeigt Inhalt');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id + ' ohne Querscrollen');
@@ -151,19 +154,31 @@ test('Merkliste: Stern, Startseite, Filter, wieder entfernen', {}, async ({ page
   await page.click('.ev-card .star >> nth=0'); await page.click('[data-flag="__fav"]');
   expect(await page.locator('.ev-card').count() === 1, 'Filter zeigt das eine Event');
   await go('#/items'); await page.click('.it-tile >> nth=1'); await page.click('.item-detail .star');
-  await page.reload(); await go('#/start'); await page.waitForSelector('.fav-card');
-  expect(await page.locator('.fav-card .uni-row').count() === 2, 'beide auf der Startseite');
-  await page.click('.fav-card .star >> nth=0'); await page.click('.fav-card .star >> nth=0');
-  expect(await page.locator('.fav-card').count() === 0, 'leer = kein Abschnitt');
+  await page.reload(); await go('#/start'); await page.waitForSelector('.fav-tile');
+  expect(await page.locator('.fav-tile').count() === 2, 'beide auf der Startseite');
+  await page.click('.fav-tile >> nth=0'); await page.waitForSelector('.favs .item-detail .qty');
+  await page.click('.favs .star'); await page.click('.fav-tile'); await page.click('.fav-open .star');
+  expect(await page.locator('.favs').count() === 0, 'leer = kein Abschnitt');
 });
-test('Neues steht im Angebot vorne, ohne eigenen Abschnitt', { site: (p) => (p === '/data/changes.json' ? { body: JSON.stringify({ uploads: [{ at: new Date().toISOString(), items: { MealSurvivalPack: [null, 9], Steel: [9, 1] }, events: {}, weather: {} }] }), contentType: 'application/json' } : null) }, async ({ page, open }) => {
-  await open('#/start'); await page.waitForSelector('.tz-tile');
-  expect((await page.$$eval('.tz-tile .nb', (l) => l.map((x) => x.textContent))).join() === 'neu,billiger', 'Plaketten neu und billiger');
-  expect(await page.locator('.tz-tile').count() === 6 && await page.locator('.tz-tile >> nth=0').locator('.nb').count() === 1, 'weiterhin sechs Kacheln, Neues vorne');
+const firstTiles = (page) => page.$$eval('#s-list .it-tile', (l) => l.slice(0, 3).map((x) => x.dataset.item + (x.querySelector('.nb')?.textContent || '')).join());
+test('Startseite: Neues steht vorne, sonst Bekanntes', { site: (p) => (p === '/data/changes.json' ? { body: JSON.stringify({ uploads: [{ at: new Date().toISOString(), items: { MealSurvivalPack: [null, 9], WoodLog: [9, 1], GR_EldritchMilk: [null, 1] }, events: {}, weather: {} }] }), contentType: 'application/json' } : null) }, async ({ page, open }) => {
+  await open('#/start'); await page.waitForSelector('#s-list .it-tile');
+  expect(await firstTiles(page) === 'MealSurvivalPackneu,WoodLogbilliger,Steel', 'Reihenfolge: ' + await firstTiles(page));
 });
-test('Ohne Neues sieht das Angebot aus wie immer', { site: (p) => (p === '/data/changes.json' ? { status: 404, body: '' } : null) }, async ({ page, open }) => {
-  await open('#/start'); await page.waitForSelector('.tz-tile');
-  expect(await page.locator('.nb').count() === 0 && await page.locator('.tz-tile').count() === 6, 'keine Plaketten');
+test('PC: Kategorien ohne Abschneiden, Schild „neu“ bleibt klein, breiter Schirm wird genutzt', { size: [1920, 1080] }, async (t) => {
+  const { page } = t;
+  await link(t); await page.waitForSelector('#s-pawns .kol-tile');
+  const m = await page.evaluate(() => { const w = (s) => document.querySelector(s)?.getBoundingClientRect().width, c = document.querySelector('#s-cats'); return { cut: c.scrollWidth - c.clientWidth, view: w('#s-shop'), cols: getComputedStyle(document.querySelector('#s-list')).gridTemplateColumns.split(' ').length, nb: Math.max(0, ...[...document.querySelectorAll('.it-tile .nb')].map((e) => e.getBoundingClientRect().width)) }; });
+  expect(m.cut <= 0 && m.cols >= 8 && m.view > 1250 && m.nb < 60, JSON.stringify(m));
+});
+test('Startseite ohne Spiel: direkt Items, Kategorie, Menge', { size: [390, 844], site: (p) => (p === '/data/changes.json' ? { status: 404, body: '' } : null) }, async ({ page, open, text }) => {
+  await open('#/start'); await page.waitForSelector('#s-list .it-tile');
+  expect((await firstTiles(page)).startsWith('Steel,') && await page.locator('.nb').count() === 0, 'Bekanntes zuerst, keine Plaketten');
+  expect((await page.locator('#s-list .it-tile >> nth=0').boundingBox()).y < 420 && await page.locator('#s-pawns').isHidden(), 'Items ohne Scrollen sichtbar');
+  await page.click('#s-list .it-tile >> nth=0'); expect(/^!buy \S+$/.test(await text('#s-list .item-detail .cmd .txt')), 'Befehl mit Menge');
+  await page.click('#s-cats .cat-btn >> nth=1');
+  expect(!(await firstTiles(page)).startsWith('Steel') && await page.locator('#s-list .item-detail').count() === 0, 'Kategorie filtert');
+  expect((await page.$$eval('.tab', (l) => l.map((a) => a.textContent))).join() === 'Start,Items,Events,Befehle,Mehr', 'ohne Spiel nur passende Reiter');
 });
 
 // ---------- Start und Zwischenspeicher ----------
@@ -185,7 +200,7 @@ test('GitHub-Abruflimit: live.json kommt aus der Rohdatei', {}, async ({ page, n
 test('Stream: Reiter- und Lagewechsel lädt die iframes nicht neu', { size: [1500, 900] }, async ({ page, open, go }) => {
   await open('#/start'); await page.click('[data-stream-start]');
   await page.evaluate(() => { window.frames0 = [...document.querySelectorAll('#stream-dock iframe')]; });
-  for (const b of ['[data-stream-pos="left"]', '[data-stream-chatside="right"]', '[data-stream-pos="bottom"]', '[data-stream-pos="top"]', '[data-stream-pos="right"]', '[data-stream-collapse]', '#stream-strip']) await page.click(b);
+  for (const b of ['[data-stream-more]', '[data-stream-pos="left"]', '[data-stream-chatside="right"]', '[data-stream-pos="bottom"]', '[data-stream-pos="top"]', '[data-stream-pos="right"]', '[data-stream-collapse]', '#stream-strip']) await page.click(b);
   for (const h of ['#/items', '#/events', '#/start']) { await go(h); await sleep(80); }
   expect(await page.evaluate(() => frames0.length === 2 && frames0.every((f) => f.isConnected)), 'dieselben zwei iframes');
 });
@@ -257,6 +272,19 @@ test('Seit du weg warst: zeigt Änderungen, lässt sich ausblenden', { size: [39
   expect(/vor 3 Tagen/.test(seen) && /Kochen \d+ → \d+/.test(seen) && /2 Gegner besiegt/.test(seen) && await page.locator('.sw-chip').count() === 2, 'genau die zwei Änderungen: ' + seen.trim());
   await page.click('[data-since-close]'); await page.reload(); await page.waitForSelector('.ch-hero'); await sleep(300);
   expect(await page.locator('.since').count() === 0, 'bleibt ausgeblendet');
+});
+test('Startseite live: Kolonisten vorne mit Meinung, direkt kaufen', { size: [390, 844] }, async (t) => {
+  const { page } = t;
+  await link(t); await page.waitForSelector('#s-pawns .like');
+  expect(await page.locator('#s-pawns .kol-tile >> nth=0').evaluate((e) => e.classList.contains('mine') && e.hash === '#/ich'), 'eigener Kolonist zuerst');
+  expect(/\+30/.test(await t.text('#s-pawns .kol-tile[href$="mira_spielt"] .like')), 'Meinung an der Kachel');
+  await page.click('#s-list .it-tile >> nth=0'); await page.waitForSelector('#s-list .buy-now');   // gekauft wird nicht: Der Testserver hat beim Kaufen immer Pause
+  expect(await page.getAttribute('#s-list .buy-now', 'data-live-buy') === await page.getAttribute('#s-list .item-detail [data-copy]', 'data-copy'), 'Kaufen-Knopf direkt auf der Startseite');
+});
+test('Als App: Manifest und Symbole vollständig, Anleitung klappt auf', {}, async ({ page, open }) => {
+  await open('#/mehr'); const missing = await page.evaluate(async () => { const url = document.querySelector('link[rel="manifest"]').href, m = await (await fetch(url)).json(), out = []; for (const i of m.icons) { const img = new Image(); img.src = new URL(i.src, url); await img.decode().catch(() => {}); if (`${img.naturalWidth}x${img.naturalHeight}` !== i.sizes) out.push(i.src); } return m.display === 'standalone' ? out : ['display']; });
+  expect(!missing.length, 'fehlt: ' + missing);
+  await page.click('[data-install]'); await page.waitForSelector('#app[open]');
 });
 test('Fremder Kolonist: steht dabei, was er von mir hält', {}, async (t) => {
   await link(t); await t.go('#/kolonie/mira_spielt'); await t.page.waitForSelector('.ab-op .op');

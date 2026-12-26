@@ -20,7 +20,9 @@ Ansicht = Funktion `xyView(data)` → `{ html, bind(root) }`. `root` ist bei jed
 - **Menge:** Jede Item-Zeile mit Kaufknopf nutzt `qtyBox()`/`showItemRow()` und `bindQuantity()` (`quantity.js`); der Befehl trägt die Menge. „Sofort kaufen“ (`../live/buy.js`) erscheint nur in Zeilen mit Mengenwahl oder bei ausdrücklicher Zahl im Befehl – nie „still“ ein Stück. `+`/`−` zählen beim Halten schneller; `touch-action: manipulation` in `base.css` verhindert Doppeltipp-Zoom.
 - **Suche:** überall `makeMatcher()` (Wortstamm + Alltagsbegriffe), damit Startsuche und Reiter dasselbe finden.
 - **Was kann ich mir leisten?** (`budget.js`): Münzstand live aus `/api/me`, ohne Verbindung selbst eingetragen (`ys-coins`). `needHtml(preis)` neben einen Preis setzen, `markCosts()`/`watchCosts()` füllen „noch 120 · ≈ 16 min“ (Dauer nur, solange man gerade verdient).
-- **Merkliste** (`favorites.js`, `ys-merkliste`): `starBtn('item:Steel', name)`; Abschnitt auf der Startseite und Filterknopf erscheinen nur, wenn etwas gemerkt ist.
-- **Neu/billiger** (`news.js`, `changes.json`): nur Plaketten, 21 Tage lang; im Streifen „Im Angebot“ steht Neues vorne, die Zahl der Kacheln bleibt gleich. Kein eigener Abschnitt (Nutzerwunsch). Teurer Gewordenes wird nicht markiert.
+- **Merkliste** (`favorites.js`, `ys-merkliste`): `starBtn('item:Steel', name)`; Kachelreihe auf der Startseite und Filterknopf erscheinen nur, wenn etwas gemerkt ist.
+- **Neu/billiger** (`news.js`, `changes.json`): nur Plaketten, 21 Tage lang; auf der Startseite stehen bis zu vier davon vorne (nur mit fertigem Bild). Kein eigener Abschnitt (Nutzerwunsch). Teurer Gewordenes wird nicht markiert.
+- **Kachelraster** (`item-grid.js`): gemeinsam für Startseite und Reiter „Items“. Der Reiter hat zusätzlich Filter, Sortierung und nicht verkaufte Items.
+- **Wetter** steckt im Reiter „Events“ (Umschalter oben), die Adresse `#/wetter` bleibt.
 - **Traits ändern** (`trait-panel.js`): eigene Eigenschaften aus `/api/me`, Auswahl baut `!addtrait/!removetrait/!replacetrait`, Ausführen über den Sofort-Knopf. `HIDDEN_TRAITS` (`trait-tone.js`) blendet nichtssagende Grundausstattung aus.
 - Bilder: Platzhalter mit `data-pickey` ausgeben, `ui/pics.js` füllt sie (Datei aus `data/icons`, sonst Live-Mod, sonst bleibt das Ersatzsymbol).

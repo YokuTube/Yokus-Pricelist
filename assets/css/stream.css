@@ -19,6 +19,12 @@ body.stream-side-right.stream-beside .duel-strip { right: calc(var(--side-w) + v
 
 .stream-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 8px; margin-bottom: 8px; }
 .stream-toolbar[hidden], .stream-strip[hidden] { display: none; }
+/* Lage-Knöpfe hinter „⚙ Anordnen“; aufgeklappt liegen sie wie eigene Einträge in der Leiste */
+.stream-more { display: contents; }
+.stream-more[hidden] { display: none; }
+.stream-more:not([hidden]) > * { order: 3; }
+.stream-toolbar .stream-gear { margin-right: auto; }
+.stream-gear[aria-expanded="true"] { border-color: var(--accent); }
 .stream-note { margin-right: auto; font-size: .8rem; color: var(--muted); }
 .stream-popout { display: inline-flex; align-items: center; min-height: 32px; font-size: .8rem; color: var(--accent); }
 .stream-popout[hidden], .stream-tool[hidden] { display: none; }
@@ -52,6 +58,7 @@ body.stream-side-right.stream-beside .duel-strip { right: calc(var(--side-w) + v
 /* Chat nicht an die Videohöhe gebunden (Hochkant: Video ist durch die Breite begrenzt, Chat wäre sonst winzig;
    oben im Twitch-Chat sitzt zudem oft Twitchs Cookie-Hinweis) – Video oben bündig, Chat 420–640 px */
 .stream-dock.has-player.has-chat { align-items: start; }
+@media (max-width: 699px) { .stream-dock.has-player.has-chat { align-items: stretch; } }   /* Handy: Chat so breit wie das Video */
 .stream-dock.has-player.has-chat .stream-chat, .stream-dock.has-chat:not(.has-player) .stream-chat { height: clamp(420px, var(--sh), 640px); min-height: 0; }
 .stream-tool.off { border-style: dashed; color: var(--accent); }
 .stream-player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }

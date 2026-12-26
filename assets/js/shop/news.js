@@ -34,10 +34,9 @@ export function newsBadge(news, key) {
   return `<span class="nb nb-${c.type}"${c.old === null ? '' : ` title="Vorher ${esc(fmt(c.old))} Münzen"`}>${LABEL[c.type]}</span>`;
 }
 
-/** Bis zu `max` neue oder billigere Einträge, Neues zuerst, dann nach Preis (für den Streifen „Im Angebot“). */
-export function fresh(news, kind, pool, max) {
-  if (!news || max <= 0) return [];
-  const typeOf = (x) => news.map.get(`${kind}:${x.defName}`)?.type;
-  return pool.filter((x) => x.available !== false && ['new', 'down'].includes(typeOf(x)))
-    .sort((a, b) => (typeOf(a) === 'new' ? 0 : 1) - (typeOf(b) === 'new' ? 0 : 1) || (a.price ?? a.cost) - (b.price ?? b.cost)).slice(0, max);
+/** Bis zu `max` neue oder billigere Items, Neues zuerst, dann nach Preis (Startseite: stehen vorne). */
+export function fresh(news, items, max) {
+  if (!news) return [];
+  const typeOf = (x) => news.map.get('item:' + x.defName)?.type;
+  return items.filter(typeOf).sort((a, b) => (typeOf(a) === 'new' ? 0 : 1) - (typeOf(b) === 'new' ? 0 : 1) || a.price - b.price).slice(0, max);
 }

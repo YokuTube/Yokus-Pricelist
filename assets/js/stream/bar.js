@@ -146,6 +146,11 @@ function bind(wrap) {
       update({ pos: t('[data-stream-pos]').dataset.streamPos });
     } else if (t('[data-stream-chatside]')) {
       update({ chatSide: t('[data-stream-chatside]').dataset.streamChatside });
+    } else if (t('[data-stream-more]')) {   // selten gebraucht, darum zugeklappt
+      const more = $('stream-more');
+      more.hidden = !more.hidden;
+      t('[data-stream-more]').setAttribute('aria-expanded', String(!more.hidden));
+      applyLayout();
     } else if (t('[data-stream-collapse]')) {
       update({ collapsed: true });
     } else if (t('#stream-strip') && $('stream-strip').dataset.restore) {

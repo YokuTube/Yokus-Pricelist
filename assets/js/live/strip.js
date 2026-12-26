@@ -1,4 +1,4 @@
-// Live-Leiste ganz oben: Kolonie, Tag/Wetter/Zustände, Kolonisten-Porträts, Verbinden bzw. Münzstand.
+// Live-Leiste ganz oben: Kolonie, Tag/Wetter/Zustände, Verbinden bzw. Münzstand; dazu die Kolonisten-Porträts unter den Reitern.
 import { morph } from '../core/dom.js';
 import * as live from './api.js';
 import { esc, clamp, tone, STATE_BADGE } from './ui.js';
@@ -8,7 +8,7 @@ import { noteColony } from './xref.js';
 import { game } from './game-info.js';
 import { stripChipsHtml } from './game/conditions.js';
 
-let strip = null;
+let strip = null, pawnNav = null;
 let stripName = null;
 let barGame = null, barPawns = null, barPolling = false;
 
@@ -37,8 +37,7 @@ function pawnBarHtml(list) {
 function fillBar() {
   const g = strip?.querySelector('#live-game-slot');
   if (g) morph(g, stripChipsHtml(barGame));
-  const pw = strip?.querySelector('#live-pawns');
-  if (pw) { morph(pw, pawnBarHtml(barPawns)); pw.hidden = !barPawns?.length; }
+  if (pawnNav) { morph(pawnNav, pawnBarHtml(barPawns)); pawnNav.hidden = !barPawns?.length; }
 }
 
 function startBarPolling() {
@@ -51,7 +50,7 @@ function startBarPolling() {
 
 function renderStrip() {
   if (!strip) return;
-  if (!live.isLive()) { strip.hidden = true; strip.innerHTML = ''; stripName = null; barPolling = false; barGame = null; barPawns = null; return; }
+  if (!live.isLive()) { strip.hidden = true; strip.innerHTML = ''; stripName = null; barPolling = false; barGame = null; barPawns = null; fillBar(); return; }
   const st = live.getStatus();
   const me = live.getMe();
   stripName = me?.displayName || null;
@@ -64,8 +63,7 @@ function renderStrip() {
     <span class="live-badge" title="Der Stream läuft – die Seite ist mit dem Spiel verbunden"><i aria-hidden="true"></i>LIVE</span>
     ${st?.colony ? `<span class="live-colony">${esc(st.colony)}</span>` : ''}
     <span id="live-game-slot" class="live-game-slot"></span>
-    <span class="live-sp"></span>${right}</div>
-    <div class="wrap"><nav class="live-pawns" id="live-pawns" aria-label="Kolonisten" hidden></nav></div>`;
+    <span class="live-sp"></span>${right}</div>`;
   fillBar();
   startBarPolling();
 }
@@ -75,7 +73,10 @@ export function initStrip() {
   strip.className = 'live-strip';
   strip.hidden = true;
   // Die Leiste scrollt mit der Seite weg; nur die Reiterzeile klebt (Handy: wenig Platz)
-  document.querySelector('.tabs-bar').before(strip);
+  pawnNav = document.createElement('nav');   // nur auf „Ich“ und bei einem Kolonisten sichtbar (body.show-pawns)
+  pawnNav.id = 'live-pawns'; pawnNav.className = 'live-pawns wrap'; pawnNav.hidden = true; pawnNav.setAttribute('aria-label', 'Kolonisten');
+  const bar = document.querySelector('.tabs-bar');
+  bar.before(strip); bar.after(pawnNav);
   live.on('change', renderStrip);
   live.on('me', (e) => {
     if ((e.detail?.displayName || null) !== stripName && live.isLinked()) renderStrip();

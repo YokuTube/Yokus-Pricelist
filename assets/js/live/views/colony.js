@@ -3,8 +3,9 @@ import { fmt } from '../../core/html.js';
 import { morph, scrollPageTo } from '../../core/dom.js';
 import { local } from '../../core/storage.js';
 import * as live from '../api.js';
-import { esc, clamp, tone, subTabsHtml } from '../ui.js';
-import { portraitHtml } from '../images.js';
+import { esc, subTabsHtml } from '../ui.js';
+import { colonyTileHtml } from '../pawn-tile.js';
+import { pollLikes } from '../character/opinion.js';
 import { noteColony } from '../xref.js';
 import { game, noteGame } from '../game-info.js';
 import { runAct } from '../actions.js';
@@ -12,26 +13,6 @@ import { duelCardHtml, noteDuel, betInput, betKey, betPick } from '../bets.js';
 import { animalsHtml, animalsClick, pateInput } from '../animals.js';
 import { mountCharacter } from '../character/view.js';
 import { ranksHtml } from './ranks.js';
-
-// ---------- Kachel eines Kolonisten ----------
-const STATE_ICO = { downed: ['🩹', 'bad'], sleeping: ['💤', 'neutral'], mental: ['⚡', 'doom'], away: ['🚶', 'neutral'], dead: ['☠', 'doom'] };
-/** Stimmungsfarbe wie im Charakter: schlecht/mittel nie grün. */
-const moodCol = (v) => (v < 20 ? 'ext' : v < 35 ? 'maj' : v < 50 ? 'min' : v < 65 ? 'mid' : 'good');
-function colonyTileHtml(p, meUser) {
-  const mine = p.user && p.user === meUser;
-  const st = STATE_ICO[p.state];
-  const hp = clamp(p.healthPct), md = p.moodPct == null ? null : clamp(p.moodPct);
-  return `<a data-key="${esc(p.id || p.user)}" class="card kol-tile${mine ? ' mine' : ''}" href="#/kolonie/${encodeURIComponent(p.id || p.user)}" title="${esc(p.name)}${p.stateLabel ? ' – ' + esc(p.stateLabel) : ''}">
-    <span class="kt-pic">${portraitHtml(p, 'kt-portrait')}${st ? `<i class="kt-state s-${st[1]}" title="${esc(p.stateLabel || p.state)}">${st[0]}</i>` : ''}${mine ? '<span class="kt-me">Du</span>' : ''}</span>
-    <b class="kt-name">${esc(p.name)}</b>
-    <span class="kt-sub small muted">${p.user ? '@' + esc(p.displayName || p.user) : 'Kolonist'}</span>
-    <span class="kt-bars">
-      <span class="kt-br" title="Gesundheit ${Math.round(hp)} %"><span class="kt-ic" aria-hidden="true">❤</span><span class="kt-b c-${tone(hp)}"><i style="width:${hp}%"></i></span><span class="kt-n">${Math.round(hp)}</span></span>
-      ${md == null ? '' : `<span class="kt-br" title="Stimmung ${Math.round(md)} %"><span class="kt-ic" aria-hidden="true">☺</span><span class="kt-b m-${moodCol(md)}"><i style="width:${md}%"></i></span><span class="kt-n">${Math.round(md)}</span></span>`}
-    </span>
-    ${p.job ? `<span class="kt-job small muted" title="${esc(p.job)}">${esc(p.job)}</span>` : '<span class="kt-job small muted">&nbsp;</span>'}
-  </a>`;
-}
 
 export function kolonieView() {
   let user = '';
@@ -94,9 +75,11 @@ function colonyList() {
       onResult: (r) => { if (r.status === 200 && !r.unchanged) draw(r.data); },
     });
     // „me“ kommt jede Sekunde: Kacheln und Tiere nur neu zeichnen, wenn sich ändert, wer ich bin
+    const likes = () => pollLikes(grid, () => { if (colony) { last = ''; draw(colony); } });   // „+30“ an den Kacheln
     let whoKey = '';
+    likes();
     live.onWhile(grid, 'me', () => {
-      drawDuel();
+      drawDuel(); likes();
       const me = live.getMe(), k = `${live.isLinked()}|${me?.user}|${me?.pawn?.id}`;
       if (k === whoKey) return;
       whoKey = k;

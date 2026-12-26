@@ -14,6 +14,7 @@ import { initTabs, renderTabs, currentTab, wantedTab, isLiveTab } from './tabs.j
 import { initTheme } from './theme.js';
 import { initChat, renderSlot, offerSend, handleSlotClick } from './chat.js';
 import { initFeedback } from './feedback.js';
+import { initInstall } from './install.js';
 
 let DATA = null;
 let shownTab = null;
@@ -35,11 +36,12 @@ function renderView() {
     history.replaceState(null, '', '#/start');
     openStreamBar();
   }
-  renderTabs(DATA);
+  renderTabs();
   // Live-Status noch unbekannt: gewünschte Ansicht abwarten statt auf Start umzubiegen
   if (isLiveTab(wantedTab()) && !live.isLive() && !live.isSettled()) { showMessage('Lade …'); return; }
   const tab = currentTab();
   shownTab = tab.id;
+  document.body.classList.toggle('show-pawns', tab.id === 'ich' || (tab.id === 'kolonie' && !!location.hash.split('/')[2]));   // Porträts zum Wechseln (live/strip.js)
   syncStreamDock();
   if (!DATA) { showMessage('Lade Daten …'); return; }
 
@@ -111,9 +113,10 @@ async function boot() {
   initLiveUi();
   initCooldowns();
   initFeedback();
+  initInstall();
   live.on('change', () => {
     // Nur neu zeichnen, wenn eine Live-Ansicht betroffen ist – sonst gingen z. B. Sucheingaben verloren
-    if (isLiveTab(wantedTab()) || isLiveTab(shownTab)) renderView(); else { renderTabs(DATA); syncStreamDock(); }
+    if (isLiveTab(wantedTab()) || isLiveTab(shownTab)) renderView(); else { renderTabs(); syncStreamDock(); }
   });
   live.initLive();
 
