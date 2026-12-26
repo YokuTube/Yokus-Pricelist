@@ -1,4 +1,4 @@
-// Bedientests im echten Browser (ohne Spiel, mit live-fake.py). Braucht Node und Playwright; dauert ca. 30 Sekunden.
+// Bedientests im echten Browser (ohne Spiel, mit live-fake.py). Braucht Node und Playwright; dauert unter einer Minute.
 //
 // Start:  node tools/test.mjs             alle Tests
 //         node tools/test.mjs Stream      nur Tests, deren Name passt (Regex)
@@ -116,6 +116,56 @@ test('Fehlende Datendatei betrifft nur ihren Teil', { errors: true, site: (p) =>
   await open('#/start'); expect(/Traits\.json/.test(await text('.warn')), 'Hinweis nennt die Datei');
 });
 
+test('Kleine Store-Datei ergibt dieselben Items wie die großen', {}, async ({ page, net, open }) => {
+  await open('#/items'); await page.waitForSelector('.it-tile');
+  expect(!net.hits['/data/StoreItems.json'] && !net.hits['/data/RICSExtras_Labels.json'], 'große Dateien werden nicht geladen');
+  const [small, big] = await page.evaluate(async () => {
+    const { loadAll } = await import('/assets/js/shop/data.js');
+    const d = await loadAll(), key = (l) => JSON.stringify(l.filter((i) => i.available).sort((a, b) => (a.defName < b.defName ? -1 : 1))), before = key(d.items);
+    await d.loadAllItems();
+    return [before, key(d.items)];
+  });
+  expect(small === big && small.length > 1000, 'Namen, Preise, Befehle und Beschreibungen gleich');
+});
+test('Neu hochgeladene Items erscheinen auch ohne passende Store-Datei', { site: (p) => (p === '/data/meta.json' ? { body: '{"updatedAt":"2099-01-01T00:00:00Z","files":[]}', contentType: 'application/json' } : p === '/data/StoreItems.json' ? { body: JSON.stringify({ items: { Ganzneu: { DefName: 'Ganzneu', CustomName: 'Ganz neu', BasePrice: 5, Enabled: true, modactive: true, Category: 'Misc' } } }), contentType: 'application/json' } : null) }, async ({ page, open }) => {
+  await open('#/items'); await page.waitForSelector('.it-tile[data-item="Ganzneu"]');
+});
+test('Nicht verkaufte Items werden erst bei Bedarf geholt', {}, async ({ page, net, open }) => {
+  await open('#/items'); await page.waitForSelector('.it-tile');
+  await page.fill('#i-search', 'thrumbo');
+  await page.waitForFunction(() => /wird aber gerade nicht verkauft/.test(document.querySelector('#i-hint').textContent));
+  expect(net.hits['/data/StoreItems.json'] === 1, 'einmal geladen');
+});
+test('Was kann ich mir leisten? (ohne Live-Verbindung)', {}, async ({ page, open }) => {
+  await open('#/events'); await page.waitForSelector('.ev-card');
+  await page.fill('[data-budget-in]', '500'); await sleep(200);
+  const costs = await page.$$eval('.ev-card [data-cost]', (l) => l.map((x) => Number(x.dataset.cost)));
+  expect(costs.length > 0 && costs.every((c) => c <= 500), 'nur bezahlbare Events');
+  await page.click('[data-afford]'); await page.selectOption('#e-sort', 'price-desc');
+  expect(/^noch [\d.]+$/.test(await page.textContent('.ev-card .need')), 'fehlender Betrag steht dabei');
+  await page.reload(); await page.waitForSelector('.ev-card'); expect(await page.inputValue('[data-budget-in]') === '500', 'Münzstand gemerkt');
+});
+test('Merkliste: Stern, Startseite, Filter, wieder entfernen', {}, async ({ page, open, go }) => {
+  await open('#/events'); await page.waitForSelector('.ev-card');
+  expect(await page.locator('[data-flag="__fav"]').isHidden(), 'Filterknopf versteckt, solange nichts gemerkt ist');
+  await page.click('.ev-card .star >> nth=0'); await page.click('[data-flag="__fav"]');
+  expect(await page.locator('.ev-card').count() === 1, 'Filter zeigt das eine Event');
+  await go('#/items'); await page.click('.it-tile >> nth=1'); await page.click('.item-detail .star');
+  await page.reload(); await go('#/start'); await page.waitForSelector('.fav-card');
+  expect(await page.locator('.fav-card .uni-row').count() === 2, 'beide auf der Startseite');
+  await page.click('.fav-card .star >> nth=0'); await page.click('.fav-card .star >> nth=0');
+  expect(await page.locator('.fav-card').count() === 0, 'leer = kein Abschnitt');
+});
+test('Neues steht im Angebot vorne, ohne eigenen Abschnitt', { site: (p) => (p === '/data/changes.json' ? { body: JSON.stringify({ uploads: [{ at: new Date().toISOString(), items: { MealSurvivalPack: [null, 9], Steel: [9, 1] }, events: {}, weather: {} }] }), contentType: 'application/json' } : null) }, async ({ page, open }) => {
+  await open('#/start'); await page.waitForSelector('.tz-tile');
+  expect((await page.$$eval('.tz-tile .nb', (l) => l.map((x) => x.textContent))).join() === 'neu,billiger', 'Plaketten neu und billiger');
+  expect(await page.locator('.tz-tile').count() === 6 && await page.locator('.tz-tile >> nth=0').locator('.nb').count() === 1, 'weiterhin sechs Kacheln, Neues vorne');
+});
+test('Ohne Neues sieht das Angebot aus wie immer', { site: (p) => (p === '/data/changes.json' ? { status: 404, body: '' } : null) }, async ({ page, open }) => {
+  await open('#/start'); await page.waitForSelector('.tz-tile');
+  expect(await page.locator('.nb').count() === 0 && await page.locator('.tz-tile').count() === 6, 'keine Plaketten');
+});
+
 // ---------- Start und Zwischenspeicher ----------
 test('Gemischter Zwischenspeicher: lädt einmal frisch', { errors: true, site: (p, n) => (p === '/assets/js/tabs.js' && n === 1 ? { status: 404, body: '' } : null) }, async ({ page, open }) => {
   await open('#/items'); await page.waitForSelector('.it-tile');
@@ -183,6 +233,12 @@ test('Charakter: alle Bereiche, Suche behält Fokus, Arbeit übernehmen', {}, as
   expect(await page.evaluate(() => document.activeElement.matches('[data-style-search]') && document.activeElement.value === 'a'), 'Fokus bleibt in der Suche');
   await page.click('[data-area="work"]'); await page.click('[data-wk][data-d="up"] >> nth=1'); await page.click('[data-wk-apply]');
   await page.waitForFunction(() => !document.querySelector('[data-wk-apply]'));
+});
+test('Kolonisten-Karte: Bild mit Porträt, speicherbar', {}, async ({ page, open }) => {
+  await open('#/kolonie/luna_88', true); await page.click('[data-sharecard]'); await page.waitForSelector('.sc-img');
+  expect(await page.getAttribute('[data-sc="save"]', 'download') === 'Luna.png', 'Dateiname');
+  const [w, h] = await page.$eval('.sc-img', async (i) => { await i.decode(); return [i.naturalWidth, i.naturalHeight]; });
+  expect(w === 1080 && h === 1350, 'Größe');
 });
 test('Kurzer Aussetzer trennt nicht, langer schon', {}, async ({ page, net, open }) => {
   await open('#/spiel', true); await page.waitForSelector('.ov-row');

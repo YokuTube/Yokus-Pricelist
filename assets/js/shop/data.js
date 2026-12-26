@@ -2,18 +2,22 @@
 import { plain, cap } from '../core/html.js';
 import { catDe } from './categories.js';
 
-// RICS ordnet einzelne Dinge falsch ein (z. B. Holz als „Weapon“, weil man Holzstämme schwingen kann) – hier geradeziehen
-const CAT_FIX = { WoodLog: 'Rohstoffe' };
+// RICS ordnet Holz als „Weapon“ ein, weil man Holzstämme schwingen kann (auch Holzarten aus Mods) – hier geradeziehen
+const fixedCategory = (def) => (/WoodLog$/.test(def) ? 'Rohstoffe' : '');
 
 const MODS_CORE = new Set(['Core', 'RimWorld']);
 const modName = (m) => (!m || MODS_CORE.has(m) ? 'RimWorld' : m);
 
 const FILES = {
-  items: 'StoreItems', events: 'Incidents', weather: 'Weather', traits: 'Traits', races: 'RaceSettings', mods: 'ActiveMods',
-  cmdSettings: 'CommandSettings', cmdDocs: 'commands', notes: 'event-notes', choices: 'choices', picks: 'picks',
-  labels: 'RICSExtras_Labels',   // Namen, wie das Spiel sie anzeigt (Deutsch), Beschreibungen, Symbol-Liste
+  store: 'store',                // klein: nur verkaufte Items samt Namen (tools/build-store.ps1, bei jedem Hochladen neu)
+  events: 'Incidents', weather: 'Weather', traits: 'Traits', races: 'RaceSettings', mods: 'ActiveMods', cmdSettings: 'CommandSettings',
+  cmdDocs: 'commands', notes: 'event-notes', choices: 'choices', picks: 'picks',
+  changes: 'changes',            // Preis- und Sortimentsänderungen der letzten Uploads (Plaketten „neu“/„billiger“)
   meta: 'meta',                  // Zeitpunkt des letzten Hochladens
 };
+const OPTIONAL = new Set(['store', 'changes', 'meta', 'labels']);   // fehlen sie, geht alles trotzdem
+// Groß: alle ~3900 Items des Spiels mit Beschreibungen. Nur geladen, wenn store.json veraltet ist oder jemand nicht verkaufte Items sucht.
+const BIG = { items: 'StoreItems', labels: 'RICSExtras_Labels' };
 
 // „no-cache“ heißt: jedes Mal beim Server nachfragen, aber nur Geändertes neu übertragen
 async function getJson(url) {
@@ -22,36 +26,67 @@ async function getJson(url) {
   return res.json();
 }
 
-/** Alle Daten laden und aufbereiten. Fehlt eine Datei, bleibt nur ihr Teil leer (`failed` nennt sie). */
-export async function loadAll() {
-  const out = {}, failed = [];
-  await Promise.all(Object.entries(FILES).map(async ([key, name]) => {
+/** Hängt der Text hinten den Mod-Namen an (so liefert ihn RimWorld, teils doppelt), entfernen – der Name steht schon als Plakette da. */
+function stripModTail(text, mod) {
+  let t = String(text || '').trim();
+  if (mod !== 'RimWorld') while (t.toLowerCase().endsWith(mod.toLowerCase())) t = t.slice(0, -mod.length).trim();
+  return t;
+}
+
+async function loadFiles(files, failed = []) {
+  const out = {};
+  await Promise.all(Object.entries(files).map(async ([key, name]) => {
     const url = `data/${name}.json`;
     try { out[key] = await getJson(url); }
-    catch (e) { console.warn('Laden fehlgeschlagen:', url, e); out[key] = null; if (key !== 'meta' && key !== 'labels') failed.push(url); }
+    catch (e) { console.warn('Laden fehlgeschlagen:', url, e); out[key] = null; if (!OPTIONAL.has(key)) failed.push(url); }
   }));
+  return out;
+}
+
+/** Alle Daten laden und aufbereiten. Fehlt eine Datei, bleibt nur ihr Teil leer (`failed` nennt sie). */
+export async function loadAll() {
+  const failed = [], out = await loadFiles(FILES, failed);
+  // store.json gilt nur, wenn sie zum letzten Upload gehört – sonst fehlten gerade erst hinzugefügte Items
+  const usable = out.store?.items && Array.isArray(out.store.labels?.icons) && out.store.stamp === out.meta?.updatedAt;
+  const small = usable ? out.store : null;
+  const big = small ? null : await loadFiles(BIG, failed);
+  const labels = (small ? small.labels : big.labels) || {};
   const notes = out.notes || { names: {}, events: {}, weather: {}, types: {} };
-  const labels = out.labels || {};
-  return {
+  const data = {
     meta: out.meta,
     failed,
-    items: processItems(out.items, labels.items || {}, labels.itemdesc || {}),
+    items: processItems(small || big.items, labels.items || {}, labels.itemdesc || {}, new Set(small?.double)),
+    allItems: !small,            // false = `items` enthält nur, was verkauft wird
+    loadAllItems,
     events: processEvents(out.events, notes, labels.events || {}),
     weather: processWeather(out.weather, notes, labels.weather || {}),
     traits: processTraits(out.traits),
     races: processRaces(out.races, labels),
-    icons: labels.icons || {},
+    icons: Array.isArray(labels.icons) ? labels.icons : Object.keys(labels.icons || {}),
     mods: processMods(out.mods),
     commands: processCommands(out.cmdDocs, out.cmdSettings, out.mods),
     choices: out.choices || {},
     picks: out.picks || {},
+    changes: Array.isArray(out.changes?.uploads) ? out.changes.uploads : [],
   };
+  let loading = null;
+  /** Auch die nicht verkauften Items nachladen (einmal); danach stehen sie in `data.items`. */
+  function loadAllItems() {
+    if (data.allItems) return Promise.resolve();
+    loading ||= loadFiles(BIG).then((b) => {
+      if (!b.items) { loading = null; return; }
+      data.items = processItems(b.items, b.labels?.items || {}, b.labels?.itemdesc || {});
+      data.allItems = true;
+    });
+    return loading;
+  }
+  return data;
 }
 
 // ---------- Namen für Befehle ----------
 // Zuschauer tippen einfach "!buy granitblöcke 5": lesbarer Name, klein und ohne Leerzeichen, solange er eindeutig und
 // unkompliziert ist. Sonst der technische DefName (der geht immer).
-function assignCmdNames(list, labelOf) {
+function assignCmdNames(list, labelOf, double) {
   // RICS sucht Items per Name OHNE Leerzeichen (graniteblocks) oder exaktem DefName. Leerzeichen raus, Satzzeichen bleiben;
   // bei ungewöhnlichen Zeichen oder doppelten Namen den DefName nehmen (der passt immer, auch mit Unterstrich).
   const simple = (s) => (/^[A-Za-z0-9ÄÖÜäöüß '\-.]+$/.test(s.trim()) ? s.trim().toLowerCase().replace(/ +/g, '') : '');
@@ -59,27 +94,28 @@ function assignCmdNames(list, labelOf) {
   list.forEach((x) => { const t = simple(plain(labelOf(x))); if (t) counts.set(t, (counts.get(t) || 0) + 1); });
   list.forEach((x) => {
     const t = simple(plain(labelOf(x)));
-    x.cmdName = t && counts.get(t) === 1 ? t : x.defName;
+    x.cmdName = t && counts.get(t) === 1 && !double.has(x.defName) ? t : x.defName;
   });
 }
 
 // ---------- Items ----------
-function processItems(raw, game = {}, descs = {}) {
+/** double = DefNames, deren Name bei einem nicht mitgelieferten Item noch einmal vorkommt. */
+function processItems(raw, game = {}, descs = {}, double = new Set()) {
   const obj = raw?.items ?? raw ?? {};
   const all = Object.entries(obj).map(([key, d]) => ({
     defName: d.DefName || key,
     // Spielname (Deutsch) zuerst: RICS findet Items auch über den aktuellen Spielnamen ohne Leerzeichen (!buy granitblöcke)
     name: cap(game[d.DefName || key] || d.CustomName || d.DefName || key),
     price: d.BasePrice || 0,
-    category: CAT_FIX[d.DefName] || catDe(plain(d.Category) || 'Sonstiges'),   // englische Kategorienamen (Apparel, Weapon …) auf Deutsch
+    category: fixedCategory(d.DefName || key) || catDe(plain(d.Category) || 'Sonstiges'),   // englische Kategorienamen (Apparel, Weapon …) auf Deutsch
     limit: d.HasQuantityLimit ? (d.QuantityLimit || 0) : 0,
     mod: modName(d.Mod),
     usable: !!d.IsUsable, equippable: !!d.IsEquippable, wearable: !!d.IsWearable,
     enabled: d.Enabled !== false,
-    desc: plain(descs[d.DefName || key]) || '',
+    desc: stripModTail(plain(descs[d.DefName || key]), modName(d.Mod)),
     active: d.modactive === true,
   })).filter((i) => i.active && i.price > 0);
-  assignCmdNames(all, (i) => i.name);
+  assignCmdNames(all, (i) => i.name, double);
   // "available" = der Streamer verkauft es gerade; den Rest merken wir uns, um erklären zu können, warum etwas fehlt.
   all.forEach((i) => { i.available = i.enabled || i.usable || i.equippable || i.wearable; });
   return all;
@@ -117,7 +153,7 @@ function processEvents(raw, notes, game = {}) {
       cooldownDays: d.CooldownDays || 0,
       uses: d.UsesPerCooldownPeriod || 1,
       type,
-      text: notes.events?.[defName] || (own && own.length <= 240 ? own : '') || (type === 'misc' ? '' : notes.types?.[type] || ''),
+      text: stripModTail(notes.events?.[defName] || (own && own.length <= 240 ? own : '') || (type === 'misc' ? '' : notes.types?.[type] || ''), modName(d.ModSource)),
       fromNotes: !!notes.events?.[defName],
       enabled: d.Enabled !== false,
       active: d.modactive === true,
@@ -137,7 +173,7 @@ function processWeather(raw, notes, game = {}) {
       cost: d.BaseCost || 0,
       karma: d.KarmaType || 'Neutral',
       mod: modName(d.ModSource),
-      text: notes.weather?.[defName] || plain(d.Description) || notes.types?.weather || '',
+      text: stripModTail(notes.weather?.[defName] || plain(d.Description) || notes.types?.weather || '', modName(d.ModSource)),
       enabled: d.Enabled !== false,
       active: d.modactive === true,
     };

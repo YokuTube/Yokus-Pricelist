@@ -7,6 +7,7 @@ import { portraitHtml } from '../images.js';
 import { praiseOf } from '../game-info.js';
 import { moodRow } from './mood.js';
 import { logCache, keyOf } from './state.js';
+import { openShareCard } from './share-card.js';
 
 // ---------- Abzeichen: werden hier aus den Daten berechnet (nur das jeweils höchste je Gruppe) ----------
 const DAY_BADGES = [[365, '1 Jahr in der Kolonie'], [100, '100 Tage in der Kolonie'], [50, '50 Tage in der Kolonie'], [10, '10 Tage in der Kolonie']];
@@ -72,14 +73,15 @@ export function heroHtml(p) {
       ${p.ideo ? `<div class="ch-ideo" title="Überzeugung ${Math.round(p.ideo.certainty || 0)} %">☯ <b>${esc(p.ideo.name)}</b>${p.ideo.role ? ` · ${esc(p.ideo.role)}` : ''} · ${Math.round(p.ideo.certainty || 0)} % überzeugt</div>` : ''}
       <div class="ch-state"><span class="badge ${STATE_BADGE[p.state] || 'neutral'}">${esc(p.stateLabel || p.state)}</span>${p.job ? `<span class="ch-job">${esc(p.job)}</span>` : ''}</div>
       <div class="ch-badges">${badgesInner(p)}</div>
-      ${p.id || p.user ? `<button type="button" class="linklike ch-share" data-share="${esc(p.id || p.user)}" title="Link zu diesem Kolonisten kopieren" aria-label="Link kopieren"><span aria-hidden="true">🔗</span></button>` : ''}
+      ${p.id || p.user ? `<button type="button" class="linklike ch-share" data-share="${esc(p.id || p.user)}" title="Link zu diesem Kolonisten kopieren" aria-label="Link kopieren"><span aria-hidden="true">🔗</span></button>` : ''}<button type="button" class="linklike ch-share ch-cardbtn" data-sharecard title="Als Bild speichern oder teilen" aria-label="Kolonisten-Karte als Bild"><span aria-hidden="true">🖼️</span></button>
     </div>
     <div class="ch-bars">${barRow('Gesundheit', p.healthPct)}${mood}</div>
   </div>`;
 }
 
-/** Klicks im Kopf (Link kopieren, gemaltes Porträt vergrößern). true = behandelt. */
-export function heroClick(e, { fullRepaint }) {
+/** Klicks im Kopf (Link kopieren, Karte als Bild, gemaltes Porträt vergrößern). true = behandelt. */
+export function heroClick(e, { pawn, fullRepaint }) {
+  if (e.target.closest('[data-sharecard]')) { openShareCard(pawn, badgeList(pawn).map((b) => b.label)); return true; }
   const share = e.target.closest('[data-share]');
   if (share) {   // Direktlink zur Charakter-Seite (gleiche Adresse wie „Kolonie“ → Kolonist)
     copyText(`${location.origin}${location.pathname}#/kolonie/${encodeURIComponent(share.dataset.share)}`);

@@ -1,6 +1,7 @@
 // Mengenwahl (− Zahl +) und Item-Zeilen, deren Befehl die gewählte Menge trägt.
 import { esc, fmt } from '../core/html.js';
 import { cmdBtn } from '../ui/buttons.js';
+import { needHtml, markCosts } from './budget.js';
 
 /** Mengenwahl (− Zahl +) mit Gesamtpreis; bindQuantity() verdrahtet sie. Überall gleich: Items-Karte, Schaufenster, Suche. */
 export function qtyBox(max, label = false, price = 0) {
@@ -17,14 +18,14 @@ export function qtyBox(max, label = false, price = 0) {
 const itemVerb = (i) => (i.enabled ? '!buy ' : i.usable ? '!use ' : i.equippable ? '!equip ' : '!wear ') + i.cmdName;
 
 /** Item als Zeile mit Mengenwahl (Schaufenster und Suchergebnisse). Der Befehl-Knopf (und damit auch „Sofort kaufen“) trägt die gewählte Menge. */
-export function showItemRow(i, sub = i.category) {
+export function showItemRow(i, { sub = i.category, star = '' } = {}) {
   const max = i.limit > 0 ? i.limit : 9999;
   const base = itemVerb(i);
   const multi = /^!(buy|use) /.test(base);   // equip/wear: immer ein Stück
   const btn = (multi ? cmdBtn(base).replace('class="cmd "', `class="cmd" data-qty data-base="${esc(base)}"`) : cmdBtn(base));
   const qty = multi && max > 1 ? qtyBox(max, false, i.price) : '';
-  return `<div class="uni-row item-row show-item" data-price="${i.price}"><div class="uni-main"><div class="uni-title">${esc(i.name)}</div><div class="small muted">${esc(sub)}</div></div>
-    <div class="price">${fmt(i.price)}</div><div class="uni-act">${qty}<div class="cmd-row">${btn}</div></div></div>`;
+  return `<div class="uni-row item-row show-item" data-price="${i.price}"><div class="uni-main"><div class="uni-title">${esc(i.name)}${star}</div><div class="small muted">${esc(sub)}</div></div>
+    <div class="price">${fmt(i.price)}${needHtml(i.price)}</div><div class="uni-act">${qty}<div class="cmd-row">${btn}</div></div></div>`;
 }
 
 /** Menge pro Item-Zeile: passt Befehle und Summe live an. */
@@ -43,6 +44,8 @@ export function bindQuantity(root) {
     });
     const sum = row.querySelector('.sum');
     if (sum) sum.innerHTML = `Summe <span class="coin"></span>${fmt(Number(row.dataset.price) * n)}`;
+    const need = row.querySelector('[data-cost]');
+    if (need) { need.dataset.cost = Number(row.dataset.price) * n; markCosts(row); }
   };
   root.addEventListener('input', (e) => { const row = e.target.closest('.item-row'); if (row && e.target.matches('.qty')) sync(row, false); });
   root.addEventListener('change', (e) => { const row = e.target.closest('.item-row'); if (row && e.target.matches('.qty')) sync(row, true); });

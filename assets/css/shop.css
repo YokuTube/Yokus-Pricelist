@@ -251,3 +251,32 @@
 .tz-img { width: 48px; height: 48px; object-fit: contain; }
 .tz-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
 .tz-all { display: inline-block; margin-top: 6px; }
+
+/* ---------- „Was kann ich mir leisten?“ (budget.js) ---------- */
+.budget { min-height: 44px; }
+.bg-now { display: inline-flex; align-items: center; gap: 6px; }
+.bg-now label { display: inline-flex; align-items: center; gap: 8px; }
+.bg-in { width: 104px; min-height: 44px; padding: 0 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; }
+.bg-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.need { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.need:empty { display: none; }
+.price .need { white-space: normal; text-align: right; }
+.ev-cost { display: grid; justify-items: end; gap: 2px; text-align: right; }
+.ev-side { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---------- Merkliste (favorites.js) ---------- */
+.star { min-width: 44px; min-height: 44px; padding: 0; margin: -8px -8px -8px 0; border: 0; background: none; color: var(--muted); font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.star:hover, .star[aria-pressed="true"] { color: var(--accent); }
+.star:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.it-tile { position: relative; }
+.it-star { position: absolute; top: 4px; right: 6px; font-style: normal; font-size: .95rem; line-height: 1; color: var(--accent); }
+.it-d-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.fav-card { margin-top: 14px; }
+.fav-card h2 { font-size: 1.15rem; margin-bottom: 4px; }
+.fav-card .uni-row:first-of-type { border-top: 0; }
+
+/* ---------- Plaketten „neu“/„billiger“ (news.js) ---------- */
+.nb { display: inline-block; padding: 1px 7px; border-radius: 999px; font: 700 .68rem/1.5 system-ui, sans-serif; letter-spacing: .02em; text-transform: none; vertical-align: middle; white-space: nowrap; background: var(--accent); color: var(--accent-text); }
+.nb-down { background: var(--good); }
+.tz-tile { position: relative; }
+.it-tile .nb, .tz-tile .nb { position: absolute; top: 5px; left: 5px; }

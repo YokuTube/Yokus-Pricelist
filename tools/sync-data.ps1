@@ -26,6 +26,8 @@ if (-not $RepoDir) { $RepoDir = Split-Path -Parent (Split-Path -Parent $MyInvoca
 $Allowed = 'StoreItems.json', 'Incidents.json', 'Traits.json', 'RaceSettings.json', 'Weather.json', 'ActiveMods.json', 'CommandSettings.json', 'RICSExtras_Labels.json'
 # Von Hand gepflegte Dateien in data/: Aenderungen daran gehen beim Hochladen mit.
 $HandMade = 'commands.json', 'event-notes.json', 'choices.json', 'picks.json', 'site-config.json'
+# Vom Skript erzeugt
+$Built = 'meta.json', 'store.json', 'changes.json'
 
 function Log($m) { Write-Host ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $m) }
 
@@ -79,6 +81,10 @@ if (Test-Path -LiteralPath $iconDir) {
   finally { Pop-Location }
 }
 
+# Passt die kleine store.json nicht zum letzten Upload (z. B. kam er noch vom alten Skript)? Dann neu bauen und mit hochladen.
+$stampOf = { param($file, $key) $p = Join-Path $dataDir $file; if ((Test-Path -LiteralPath $p) -and ((Get-Content -LiteralPath $p -Raw -Encoding UTF8) -match ('"' + $key + '":"([^"]+)"'))) { $Matches[1] } }
+if (($changed.Count -eq 0) -and ((& $stampOf 'store.json' 'stamp') -ne (& $stampOf 'meta.json' 'updatedAt'))) { $changed += 'store.json' }
+
 if ($changed.Count -eq 0) {
   # Keine neuen Daten - aber falls ein frueherer Upload gescheitert ist, offene Commits jetzt nachholen.
   Push-Location $RepoDir
@@ -101,6 +107,10 @@ if ($DryRun) { Log "DryRun - nichts kopiert oder hochgeladen."; exit 0 }
 $meta = [ordered]@{ updatedAt = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); files = $changed }
 ($meta | ConvertTo-Json -Compress) | Set-Content -LiteralPath (Join-Path $dataDir 'meta.json') -Encoding UTF8
 
+# Kleine Datei fuer schnelles Laden und Liste der Aenderungen. Geht das schief, laedt die Seite einfach die grossen Dateien.
+try { & (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'build-store.ps1') -RepoDir $RepoDir }
+catch { Log "store.json konnte nicht gebaut werden (Upload geht trotzdem): $_" }
+
 Push-Location $RepoDir
 try {
   Git-Quiet 'pull', '--rebase', '--autostash', '--quiet' | Out-Null
@@ -110,7 +120,7 @@ try {
     Log "Abgleich mit GitHub hat nicht geklappt, ich versuche es trotzdem."
   }
   # Nur die bekannten Dateien, nie alles, was sonst in data/ liegt
-  foreach ($name in $Allowed + $HandMade + 'meta.json') {
+  foreach ($name in $Allowed + $HandMade + $Built) {
     if (Test-Path -LiteralPath (Join-Path $dataDir $name)) { Git-Quiet 'add', '--', "data/$name" | Out-Null }
   }
   if (Test-Path -LiteralPath $iconDir) { Git-Quiet 'add', '-A', '--', 'data/icons/*.png' | Out-Null }

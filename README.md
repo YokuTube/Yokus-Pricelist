@@ -14,6 +14,8 @@ Die Seite liest die JSON-Dateien aus `data/`. Die kommen aus dem Spiel (`%AppDat
 | **Ohne Spiel** | Doppelklick auf `tools\sync-pricelist.bat` |
 | **Nur testen** | `powershell -ExecutionPolicy Bypass -File tools\sync-data.ps1 -DryRun` |
 
+Beim Hochladen entsteht außerdem automatisch `data/store.json` – eine kleine Datei nur mit den verkauften Items, damit die Seite schnell lädt. Schaltest du Items ein oder aus, sind sie nach dem nächsten Hochladen automatisch dabei bzw. weg.
+
 Es läuft nichts im Hintergrund und nichts nach Zeitplan. Hat sich seit dem letzten Mal nichts geändert, sagt der Knopf „Alles schon aktuell“.
 
 Das Skript kopiert **nur** diese acht Dateien: `StoreItems`, `Incidents`, `Traits`, `RaceSettings`, `Weather`, `ActiveMods`, `CommandSettings` und `RICSExtras_Labels` (deutsche Namen). Dazu kommen die Symbole in `data/icons/`, die das Spiel selbst dort ablegt. Zuschauerdaten (`viewers.json`) und Einstellungen mit Zugangsdaten werden nie angefasst. Ungültige oder gerade geschriebene Dateien werden übersprungen. Danach committet und pusht es mit deinem angemeldeten GitHub-Konto (`gh auth login`). Klappt das Hochladen nicht (z. B. kein Internet), wird es beim nächsten Klick nachgeholt. GitHub Pages braucht 1–2 Minuten, bis es sichtbar ist; die Seite zeigt oben rechts „Stand“. Liegt der Projektordner woanders, stellst du den Pfad zum Skript in den Mod-Einstellungen von „RICS Extras“ ein.
@@ -46,7 +48,7 @@ index.html          Gerüst
 assets/js/          Programm, nach Themen in Ordnern: shop (Preisliste), live (Live-Mod), map (Karte), stream (Twitch), ui, core
 assets/css/         Aussehen, eine Datei je Thema
 data/               JSON-Daten (siehe oben) und Symbole
-tools/              Hochladen (sync-data.ps1, sync-pricelist.bat), Vorschau (preview.bat), Prüfung (check.py), Tests (test.mjs), Testserver (live-fake.py)
+tools/              Hochladen (sync-data.ps1, build-store.ps1, sync-pricelist.bat), Vorschau (preview.bat), Prüfung (check.py), Tests (test.mjs), Testserver (live-fake.py)
 docs/landkarte.md   Liste aller Dateien mit Kurzbeschreibung
 CLAUDE.md           Anleitung für KI-Agenten (weitere in den Ordnern unter assets/js)
 ```

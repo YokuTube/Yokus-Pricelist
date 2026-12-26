@@ -2,6 +2,7 @@
 import { esc, plain, fmt } from '../core/html.js';
 import { session } from '../core/storage.js';
 import { fillAll as fillPics } from '../ui/pics.js';
+import { markCosts } from './budget.js';
 
 const PAGE = 48;
 export const norm = (s) => plain(s).toLowerCase();
@@ -41,6 +42,7 @@ export function pagedList(host, countEl, renderOne, emptyText) {
     host.insertAdjacentHTML('beforeend', next.map(renderOne).join('') + (shown < list.length
       ? `<div class="more-wrap" style="grid-column:1/-1"><button type="button" class="btn" data-more>Mehr anzeigen (${list.length - shown} weitere)</button></div>` : ''));
     fillPics(host);
+    markCosts(host);
   };
   host.addEventListener('click', (e) => { if (e.target.closest('[data-more]')) drawNext(); });
   return (entries) => {

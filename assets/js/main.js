@@ -1,6 +1,8 @@
 // Einstieg: startet alle Teile und zeichnet die Ansicht zur Adresse (#/items, #/befehle/duel, #/kolonie/<id> …).
 import { copyText, scrollPageTo, scrollTopNow } from './core/dom.js';
 import { loadAll } from './shop/data.js';
+import { newsOf } from './shop/news.js';
+import { initFavorites } from './shop/favorites.js';
 import { setIcons, fillAll as fillPics } from './ui/pics.js';
 import { setEventIndex } from './ui/event-pics.js';
 import * as live from './live/api.js';
@@ -100,6 +102,7 @@ async function loadChatConfig() {
 async function boot() {
   initTheme();
   initCopyButtons();
+  initFavorites();
   initShortcuts();
   initTabs();
   renderView();
@@ -117,6 +120,7 @@ async function boot() {
   initStreamMenu(syncStreamDock);
 
   [DATA] = await Promise.all([loadAll(), loadChatConfig()]);
+  DATA.news = newsOf(DATA.changes);
   setIcons(DATA.icons);
   setEventIndex(DATA.events, DATA.weather);
   setPriceData(DATA);

@@ -7,10 +7,13 @@ import { coin } from '../ui/symbols.js';
 import { fillAll as fillPics, hasStaticPic } from '../ui/pics.js';
 import { onWhile } from '../live/api.js';
 import { CAT_REP, catIcon } from './categories.js';
+import { needHtml, budgetBar, bindBudget, markCosts } from './budget.js';
+import { starBtn, starMark, isFavorite, favFlag } from './favorites.js';
+import { newsBadge } from './news.js';
 import { norm, takeQuery, filterPanel, openPanels, uniqSorted, countBy, options, pagedList, choiceGroup, toggleButtons } from './parts.js';
 import { qtyBox, bindQuantity } from './quantity.js';
 
-function itemRow(i) {
+function itemRow(i, news) {
   const limit = i.limit > 0 ? `<span class="chip" title="Mehr kannst du pro Kauf nicht nehmen">bis zu ${fmt(i.limit)} pro Kauf</span>` : '';
   const max = i.limit > 0 ? i.limit : 9999;
   const q = (text) => cmdBtn(text).replace('class="cmd "', `class="cmd" data-qty data-base="${esc(text)}"`);
@@ -25,12 +28,12 @@ function itemRow(i) {
   return `
     <article class="card item-row item-detail" data-price="${i.price}" data-for="${esc(i.defName)}">
       <div>
-        <h3>${esc(i.name)}</h3>
+        <div class="it-d-head"><h3>${esc(i.name)} ${newsBadge(news, 'item:' + i.defName)}</h3>${starBtn('item:' + i.defName, i.name)}</div>
         <div class="meta"><span class="chip accent">${esc(i.category)}</span>${i.mod !== 'RimWorld' ? `<span class="chip">${esc(i.mod)}</span>` : ''}${limit}
         ${i.usable ? '<span class="chip">benutzbar</span>' : ''}${i.equippable ? '<span class="chip">ausrüstbar</span>' : ''}${i.wearable ? '<span class="chip">anziehbar</span>' : ''}</div>
         ${i.desc ? `<p class="small muted it-desc">${esc(i.desc)}</p>` : ''}
       </div>
-      <div class="it-d-price">${coin(i.price, 'big')}</div>
+      <div class="it-d-price">${coin(i.price, 'big')}${needHtml(i.price)}</div>
       <div class="acts">${!i.available ? '<span class="chip" style="background:var(--doom);color:#fff;justify-self:start" title="Der Streamer hat dieses Item in RICS ausgeschaltet">gerade nicht im Store</span>' : `${hasQty ? qty : ''}<div class="cmd-row">${acts.join('')}</div>`}</div>
     </article>`;
 }
@@ -44,18 +47,19 @@ function catRep(c, items) {
 }
 
 /** Kachel: Spielsymbol (nur mit Live-Mod, sonst Symbol der Art), Name, Preis-Plakette. */
-function itemTile(i) {
+function itemTile(i, news) {
   const emo = catIcon(i.category);
   return `<button type="button" class="it-tile${i.available ? '' : ' off'}" data-item="${esc(i.defName)}" aria-expanded="false" title="${esc(i.name)}${i.available ? '' : ' – gerade nicht im Store'}">
+    ${newsBadge(news, 'item:' + i.defName)}${starMark('item:' + i.defName)}
     <span class="it-ico" data-pickey="t_${esc(i.defName)}" data-pcls="it-img" data-psize="56"><i class="it-emo" aria-hidden="true">${emo}</i></span>
     <span class="it-name">${esc(i.name)}</span>
-    <span class="it-price">${coin(i.price)}</span>
+    <span class="it-price">${coin(i.price)}</span>${needHtml(i.price)}
   </button>`;
 }
 
 export function itemsView(data) {
-  const items = data.items;
-  const sold = items.filter((i) => i.available);
+  const { news } = data;
+  const sold = data.items.filter((i) => i.available);
   const cats = countBy(sold, (i) => i.category);
   const mods = countBy(sold, (i) => i.mod);
   const catList = [...cats.keys()].sort((a, b) => (cats.get(b) - cats.get(a)) || a.localeCompare(b, 'de'));
@@ -71,6 +75,7 @@ export function itemsView(data) {
     </details>
     <div class="toolbar">
       <input class="search" type="search" id="i-search" placeholder="Item suchen …" autocomplete="off" enterkeyhint="search">
+      ${budgetBar(favFlag())}
       ${filterPanel(`
       <div class="filters-row">
         <select class="select" id="i-mod" aria-label="Herkunft">${options(uniqSorted([...mods.keys()]), mods, 'Alle Herkünfte')}</select>
@@ -96,18 +101,22 @@ export function itemsView(data) {
   function bind(root) {
     const $ = (s) => root.querySelector(s);
     let cat = '';
-    const show = pagedList($('#i-list'), $('#i-count'), itemTile, 'Nichts gefunden. Probier einen anderen Suchbegriff oder Filter.');
-    const flags = toggleButtons(root, 'flag', () => apply());
+    const show = pagedList($('#i-list'), $('#i-count'), (i) => itemTile(i, news), 'Nichts gefunden. Probier einen anderen Suchbegriff oder Filter.');
+    const flags = toggleButtons(root, 'flag', () => { if (flags.has('__all')) withAll(); apply(); });
+    const fits = bindBudget(root, () => apply());
+    // Nicht verkaufte Items liegen in den großen Dateien: erst holen, wenn sie gebraucht werden
+    const withAll = () => { if (!data.allItems) { $('#i-hint').innerHTML = '<p class="small muted">Lade alle Items des Spiels …</p>'; data.loadAllItems().then(() => { if (root.isConnected) apply(); }); } };
     const apply = () => {
       const q = norm($('#i-search').value), mod = $('#i-mod').value, sort = $('#i-sort').value;
       const m = makeMatcher(q);
       const showAll = flags.has('__all');
-      const filterFlags = [...flags].filter((f) => f !== '__all');
-      const matches = (i) => (!cat || i.category === cat) && (!mod || i.mod === mod) && filterFlags.every((f) => i[f]) &&
+      const filterFlags = [...flags].filter((f) => !f.startsWith('__'));
+      const matches = (i) => (!cat || i.category === cat) && (!mod || i.mod === mod) && filterFlags.every((f) => i[f]) && fits(i.price) &&
+        (!flags.has('__fav') || isFavorite('item:' + i.defName)) &&
         (!q || m(`${i.name} ${i.defName} ${i.cmdName} ${i.category} ${i.mod}`));
-      const list = items.filter((i) => (showAll || i.available) && matches(i));
+      const list = data.items.filter((i) => (showAll || i.available) && matches(i));
       // Nichts gefunden, aber es gibt das Item im Spiel? Dann erklären, warum es fehlt.
-      const hidden = !showAll && q ? items.filter((i) => !i.available && matches(i)) : [];
+      const hidden = !showAll && q ? data.items.filter((i) => !i.available && matches(i)) : [];
       $('#i-hint').innerHTML = hidden.length && list.length === 0
         ? `<div class="help-box"><strong>Gibt es im Spiel, wird aber gerade nicht verkauft:</strong> ${hidden.slice(0, 8).map((i) => esc(i.name)).join(', ')}${hidden.length > 8 ? ` und ${hidden.length - 8} weitere` : ''}.<br>Der Streamer hat sie in RICS ausgeschaltet.</div>`
         : hidden.length ? `<p class="small muted">Außerdem ${hidden.length} Treffer, die gerade nicht verkauft werden (Filter „auch nicht verkaufte“).</p>` : '';
@@ -115,6 +124,7 @@ export function itemsView(data) {
         : sort === 'price-desc' ? (a, b) => b.price - a.price || a.name.localeCompare(b.name, 'de')
           : (a, b) => a.name.localeCompare(b.name, 'de'));
       show(list);
+      if (!list.length && q.length >= 3) withAll();   // gibt es das im Spiel, nur nicht im Store?
     };
     takeQuery($('#i-search')); openPanels(root); bindQuantity(root);
     // Spielsymbole nachladen, sobald die Live-Mod online ist
@@ -128,18 +138,22 @@ export function itemsView(data) {
       const same = open && open.dataset.for === t.dataset.item;
       if (open) { host.querySelector(`.it-tile[data-item="${CSS.escape(open.dataset.for)}"]`)?.setAttribute('aria-expanded', 'false'); open.remove(); }
       if (same) return;
-      const it = items.find((x) => x.defName === t.dataset.item); if (!it) return;
+      const it = data.items.find((x) => x.defName === t.dataset.item); if (!it) return;
       const tiles = [...host.querySelectorAll('.it-tile')];
       const cols = Math.max(1, getComputedStyle(host).gridTemplateColumns.split(' ').length);
       const idx = tiles.indexOf(t);
       const last = tiles[Math.min(tiles.length - 1, idx - (idx % cols) + cols - 1)];
-      last.insertAdjacentHTML('afterend', itemRow(it));
+      last.insertAdjacentHTML('afterend', itemRow(it, news));
+      markCosts(host);
       t.setAttribute('aria-expanded', 'true');
       host.querySelector('.item-detail')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
+    const onFav = () => { if (flags.has('__fav')) apply(); };
     $('#i-search').addEventListener('input', debounce(apply));
     ['#i-mod', '#i-sort'].forEach((s) => $(s).addEventListener('change', apply));
+    window.addEventListener('ys-merkliste', onFav);
     apply();
+    return () => window.removeEventListener('ys-merkliste', onFav);
   }
   return { html, bind };
 }

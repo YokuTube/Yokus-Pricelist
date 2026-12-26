@@ -5,10 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#1b1916">
-  <meta name="description" content="Preisliste und Befehle für den RICS-Chat: Items, Events, Wetter, Eigenschaften, Rassen – verständlich erklärt.">
+  <meta name="description" content="Preisliste und Befehle für den RimWorld-Stream von dasyoku.">
   <title>Yokus Store</title>
   <!-- Nur eigene Skripte erlaubt. connect/img: die Live-Mod hat bei jedem Start eine andere https-Adresse (localhost = Testserver). -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https://*.twitch.tv; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- Vorschau beim Teilen des Links (Discord, WhatsApp …); das Bild braucht eine vollständige Adresse -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Yokus Store">
+  <meta property="og:url" content="https://yokutube.github.io/Yokus-Pricelist/">
+  <meta property="og:image" content="https://yokutube.github.io/Yokus-Pricelist/assets/img/vorschau.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Yokus Store">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <script src="assets/js/early.js"></script>
   <link rel="stylesheet" href="assets/css/base.css">
@@ -53,6 +63,7 @@
   <link rel="modulepreload" href="assets/js/live/character/psyche-data.js">
   <link rel="modulepreload" href="assets/js/live/character/psyche.js">
   <link rel="modulepreload" href="assets/js/live/character/relations.js">
+  <link rel="modulepreload" href="assets/js/live/character/share-card.js">
   <link rel="modulepreload" href="assets/js/live/character/skills.js">
   <link rel="modulepreload" href="assets/js/live/character/state.js">
   <link rel="modulepreload" href="assets/js/live/character/stats.js">
@@ -97,12 +108,15 @@
   <link rel="modulepreload" href="assets/js/map/legend.js">
   <link rel="modulepreload" href="assets/js/map/terrain.js">
   <link rel="modulepreload" href="assets/js/map/view.js">
+  <link rel="modulepreload" href="assets/js/shop/budget.js">
   <link rel="modulepreload" href="assets/js/shop/categories.js">
   <link rel="modulepreload" href="assets/js/shop/commands.js">
   <link rel="modulepreload" href="assets/js/shop/data.js">
   <link rel="modulepreload" href="assets/js/shop/events.js">
+  <link rel="modulepreload" href="assets/js/shop/favorites.js">
   <link rel="modulepreload" href="assets/js/shop/items.js">
   <link rel="modulepreload" href="assets/js/shop/mods.js">
+  <link rel="modulepreload" href="assets/js/shop/news.js">
   <link rel="modulepreload" href="assets/js/shop/parts.js">
   <link rel="modulepreload" href="assets/js/shop/quantity.js">
   <link rel="modulepreload" href="assets/js/shop/races.js">
@@ -131,10 +145,7 @@
           <path d="M20 3l14 5v10c0 9-6 15-14 19C12 33 6 27 6 18V8z"/>
           <path d="M14 26l12-12M23 13l4 4M13 15c2-3 5-3 8-2"/>
         </svg>
-        <div>
-          <h1>Yokus Store</h1>
-          <p>Was kann der Chat kaufen, auslösen und tun?</p>
-        </div>
+        <h1>Yokus Store</h1>
       </div>
       <div class="header-actions">
         <div id="chat-slot"></div>

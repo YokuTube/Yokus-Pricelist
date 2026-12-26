@@ -145,7 +145,7 @@ errors += [f'{rel(p)}: in index.html nicht eingebunden' for p in walk('assets/cs
 
 # ---------- Daten ----------
 DATA_FILES = {'StoreItems', 'Incidents', 'Traits', 'RaceSettings', 'Weather', 'ActiveMods', 'CommandSettings', 'RICSExtras_Labels',
-              'commands', 'event-notes', 'choices', 'picks', 'site-config', 'meta'}
+              'commands', 'event-notes', 'choices', 'picks', 'site-config', 'meta', 'store', 'changes'}
 for n in sorted(os.listdir(os.path.join(ROOT, 'data'))):
     p = os.path.join(ROOT, 'data', n)
     if n == 'icons':
@@ -157,6 +157,23 @@ for n in sorted(os.listdir(os.path.join(ROOT, 'data'))):
         json.loads(read(p))
     except ValueError as e:
         errors.append(f'data/{n}: kein gültiges JSON ({e})')
+
+# Kleine Store-Datei muss zu den großen passen (sonst lädt die Seite wieder alles)
+data = {}
+for n in ('store', 'StoreItems', 'meta', 'RICSExtras_Labels'):
+    try:
+        data[n] = json.loads(read(os.path.join(ROOT, 'data', n + '.json')))
+    except (OSError, ValueError):
+        data[n] = None
+if all(data.values()):
+    big, small = data['StoreItems'].get('items', data['StoreItems']), data['store']['items']
+    sold = {k: v for k, v in big.items() if v.get('modactive') is True and v.get('BasePrice', 0) > 0
+            and (v.get('Enabled') is not False or v.get('IsUsable') or v.get('IsEquippable') or v.get('IsWearable'))}
+    names = data['RICSExtras_Labels'].get('items', {})
+    if data['store']['stamp'] != data['meta']['updatedAt'] or sold != small or any(names.get(k) != data['store']['labels']['items'].get(k) for k in sold):
+        errors.append('data/store.json passt nicht zu StoreItems.json - tools/build-store.ps1 ausführen (PowerShell)')
+else:
+    errors.append('data/store.json fehlt - tools/build-store.ps1 ausführen (PowerShell)')
 
 # ---------- Landkarte: eine Zeile je Datei, erzeugt aus der ersten Zeile der Datei ----------
 FOLDERS = [

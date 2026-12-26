@@ -28,12 +28,15 @@
 
 ## `assets/js/shop/` – Preisliste: je Reiter eine Datei
 
+- `budget.js` – „Was kann ich mir leisten?“: Münzstand (live oder selbst eingetragen), Filter und „noch 120 · ≈ 16 min“ neben Preisen.
 - `categories.js` – Item-Kategorien: deutsche Namen, Symbol und typisches Item je Kategorie.
 - `commands.js` – Ansicht „Befehle“: Karten je Befehl mit Eingabe, Beispielen, Auswahlwerten und Hinweisen.
 - `data.js` – Lädt die JSON-Dateien aus data/ und bringt sie in eine einheitliche Form.
 - `events.js` – Ansichten „Events“ und „Wetter“ (gleiche Karten, gleicher Filter nach Wirkung).
+- `favorites.js` – Merkliste: Lieblings-Items, -Events und -Wetter (Stern), gemerkt im Browser, gezeigt auf der Startseite.
 - `items.js` – Ansicht „Items“: Kachelraster mit Kategorien; Antippen klappt Menge, Befehl und Beschreibung auf.
 - `mods.js` – Ansicht „Mods“: Liste der aktiven Mods.
+- `news.js` – Plaketten „neu“ und „billiger“ an Items, Events und Wetter (aus data/changes.json, Preise aus dem Spiel).
 - `parts.js` – Gemeinsame Bausteine der Preislisten-Seiten: Filterleiste, Auswahllisten, seitenweises Zeichnen.
 - `quantity.js` – Mengenwahl (− Zahl +) und Item-Zeilen, deren Befehl die gewählte Menge trägt.
 - `races.js` – Ansicht „Rassen“: je Rasse/Xenotyp eine Kachel mit Bild, Preis und Befehl.
@@ -105,6 +108,7 @@
 - `psyche-data.js` – Namen und Grenzwerte zu Psyche und Körperbau (/api/psyche), gebraucht von „Psyche“ und „Gesundheit“.
 - `psyche.js` – Bereich „Psyche“ (RimPsyche): Persönlichkeit als Regler zwischen zwei Polen, Interessen als Balken, Liebe.
 - `relations.js` – Bereich „Beziehungen“: Netz (Kolonist in der Mitte) und Listen Familie / Freunde & Rivalen.
+- `share-card.js` – Kolonisten-Karte: der Kolonist als Bild zum Speichern oder Teilen (im Browser gezeichnet, nichts wird hochgeladen).
 - `skills.js` – Bereich „Fähigkeiten“ samt Expertise (Vanilla Skills Expanded).
 - `state.js` – Gemeinsamer Zustand der Charakter-Ansicht.
 - `stats.js` – Bereich „Alle Werte“ wie in der Infokarte des Spiels (/api/stats, nur solange offen; die Mod rechnet nur auf Anfrage).
@@ -149,13 +153,14 @@
 
 ## `tools/` – Werkzeuge für den eigenen Rechner
 
+- `build-store.ps1` – Baut die kleine Datei data/store.json (nur verkaufte Items) und data/changes.json (Plaketten "neu"/"billiger").
 - `check.py` – Schnellprüfung des Projekts - vor jedem Commit ausführen (nur Python-Standardbibliothek).
 - `dev-server.py` – Kleiner lokaler Server zum Ansehen der Seite - ohne Zwischenspeicher, damit Änderungen sofort sichtbar sind.
 - `live-fake.py` – Fake-Server fuer die RICS-Live-Schnittstelle (siehe RICS-Live/docs/API.md) - nur zum Testen der Webseite.
 - `preview.bat` – Doppelklick: Seite lokal ansehen (startet einen kleinen Server und oeffnet den Browser).
 - `sync-data.ps1` – Yokus Store - Daten automatisch aktualisieren
 - `sync-pricelist.bat` – Doppelklick: Preisliste jetzt aktualisieren (kopiert die RICS-Daten und laedt sie hoch).
-- `test.mjs` – Bedientests im echten Browser (ohne Spiel, mit live-fake.py). Braucht Node und Playwright; dauert ca. 30 Sekunden.
+- `test.mjs` – Bedientests im echten Browser (ohne Spiel, mit live-fake.py). Braucht Node und Playwright; dauert unter einer Minute.
 
 ## `tools/fake/` – Testdaten des Testservers live-fake.py
 

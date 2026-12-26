@@ -6,21 +6,15 @@ import { cmdBtn } from '../ui/buttons.js';
 import { coin, clock, kar, karSym } from '../ui/symbols.js';
 import { eventPic, weatherPic } from '../ui/event-pics.js';
 import { EVENT_TYPES } from './data.js';
-import { norm, takeQuery, filterPanel, openPanels, uniqSorted, countBy, options, pagedList, choiceGroup } from './parts.js';
+import { needHtml, budgetBar, bindBudget } from './budget.js';
+import { starBtn, isFavorite, favFlag } from './favorites.js';
+import { newsBadge } from './news.js';
+import { norm, takeQuery, filterPanel, openPanels, uniqSorted, countBy, options, pagedList, choiceGroup, toggleButtons } from './parts.js';
 
 /** RimWorld-Text mit großem Anfangsbuchstaben (auch wenn davor Farb-Tags stehen). */
 function richCap(label) {
   const html = rich(label);
   return html.replace(/^((?:<[^>]+>)*)([a-zäöüß])/, (m, tags, c) => tags + c.toUpperCase());
-}
-
-/** Hängt der Beschreibungstext hinten den Mod-Namen an (so liefert ihn RimWorld), entfernen – der Name steht schon als Badge da. */
-function stripModTail(text, mod) {
-  let t = String(text || '').trim();
-  if (!t || !mod || mod === 'RimWorld') return t;
-  const m = String(mod).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  t = t.replace(new RegExp(`\\s*${m}\\s*$`, 'i'), '').trim();
-  return t;
 }
 
 /** Englischer Beschreibungstext aus einer Mod (keine Übersetzung vorhanden)? Dann lieber weglassen als Englisch zu zeigen. */
@@ -31,19 +25,30 @@ function looksEnglish(text) {
   return en >= 2 && en > de * 2;
 }
 
-function eventCard(e, cmdName) {
+/** Verdrahtet Budgetzeile und Merklisten-Filter (kind = 'event' | 'weather'); Rückgabe: passes(eintrag) für den Filter. */
+function bindExtras(root, kind, apply) {
+  const flags = toggleButtons(root, 'flag', apply), fits = bindBudget(root, apply);
+  const onFav = () => { if (flags.has('__fav')) apply(); };
+  window.addEventListener('ys-merkliste', onFav);
+  return {
+    passes: (e) => fits(e.cost) && (!flags.has('__fav') || isFavorite(`${kind}:${e.defName}`)),
+    stop: () => window.removeEventListener('ys-merkliste', onFav),
+  };
+}
+
+function eventCard(e, cmdName, news) {
+  const key = `${cmdName}:${e.defName}`;
   const title = cap(plain(e.label));
   const de = e.de && norm(e.de) !== norm(title) ? `<div class="sub">${esc(e.de)}</div>` : '';
   const pause = e.cooldownDays > 0 ? clock(`${e.cooldownDays} d`, `Pause: ${days(e.cooldownDays)} (Spieltage) warten, bevor es wieder geht`) : '';
   const type = e.type && e.type !== 'weather' && e.type !== 'misc' ? `<span class="chip accent">${esc(EVENT_TYPES[e.type] || '')}</span>` : '';
-  let text = stripModTail(e.text, e.mod);   // Mod-Name steht schon als Badge
-  if (looksEnglish(text)) text = '';        // englischer Mod-Text ohne Übersetzung: weglassen
+  const text = looksEnglish(e.text) ? '' : e.text;   // englischer Mod-Text ohne Übersetzung: weglassen
   return `
     <article class="card ev-card kar-${kar(e.karma).cls}${e.type === 'weather' ? ' has-wpic' : ''}">
-      <div class="ev-top"><div class="ev-head">${e.type === 'weather' ? weatherPic(e.defName, e.label, e.karma, 56, e.text) : eventPic(e.defName, e.label, e.karma, 56)}<div><h3>${richCap(e.label)}</h3>${de}</div></div>${karSym(e.karma)}</div>
+      <div class="ev-top"><div class="ev-head">${e.type === 'weather' ? weatherPic(e.defName, e.label, e.karma, 56, e.text) : eventPic(e.defName, e.label, e.karma, 56)}<div><h3>${richCap(e.label)} ${newsBadge(news, key)}</h3>${de}</div></div><span class="ev-side">${karSym(e.karma)}${starBtn(key, title)}</span></div>
       ${text ? `<p>${esc(text)}</p>` : ''}
       <div class="meta">${type}${e.mod !== 'RimWorld' ? `<span class="chip">${esc(e.mod)}</span>` : ''}${pause}</div>
-      <div class="ev-top" style="align-items:center"><div class="cmd-row">${cmdBtn(`!${cmdName} ${e.cmdName || e.defName}`)}</div>${coin(e.cost, 'big')}</div>
+      <div class="ev-top" style="align-items:center"><div class="cmd-row">${cmdBtn(`!${cmdName} ${e.cmdName || e.defName}`)}</div><span class="ev-cost">${coin(e.cost, 'big')}${needHtml(e.cost)}</span></div>
     </article>`;
 }
 
@@ -57,7 +62,7 @@ function karmaChips(idPrefix, list = []) {
 }
 
 export function eventsView(data) {
-  const ev = data.events;
+  const ev = data.events, { news } = data;
   const mods = countBy(ev, (e) => e.mod);
   const types = countBy(ev, (e) => e.type);
   const html = `
@@ -72,6 +77,7 @@ export function eventsView(data) {
     </details>
     <div class="toolbar">
       <input class="search" type="search" id="e-search" placeholder="Event suchen …" autocomplete="off" enterkeyhint="search">
+      ${budgetBar(favFlag())}
       ${karmaChips('e', ev)}
       ${filterPanel(`<div class="filters-row">
         <select class="select" id="e-type" aria-label="Art">${`<option value="">Alle Arten</option>` + Object.entries(EVENT_TYPES).filter(([k]) => types.has(k)).map(([k, v]) => `<option value="${k}">${esc(v)} (${types.get(k)})</option>`).join('')}</select>
@@ -85,27 +91,29 @@ export function eventsView(data) {
   function bind(root) {
     const $ = (s) => root.querySelector(s);
     let karma = '';
-    const show = pagedList($('#e-list'), $('#e-count'), (e) => eventCard(e, 'event'), 'Nichts gefunden. Probier einen anderen Suchbegriff oder Filter.');
+    const show = pagedList($('#e-list'), $('#e-count'), (e) => eventCard(e, 'event', news), 'Nichts gefunden. Probier einen anderen Suchbegriff oder Filter.');
     const apply = () => {
       const q = norm($('#e-search').value), type = $('#e-type').value, mod = $('#e-mod').value, sort = $('#e-sort').value, m = makeMatcher(q);
-      const list = ev.filter((e) => (!karma || e.karma === karma) && (!type || e.type === type) && (!mod || e.mod === mod) &&
+      const list = ev.filter((e) => extras.passes(e) && (!karma || e.karma === karma) && (!type || e.type === type) && (!mod || e.mod === mod) &&
         m(`${plain(e.label)} ${e.de} ${e.defName} ${e.text} ${e.mod}`));
       list.sort(sort === 'name' ? (a, b) => plain(a.label).localeCompare(plain(b.label), 'de')
         : sort === 'price-desc' ? (a, b) => b.cost - a.cost || plain(a.label).localeCompare(plain(b.label), 'de')
           : (a, b) => a.cost - b.cost || plain(a.label).localeCompare(plain(b.label), 'de'));
       show(list);
     };
+    const extras = bindExtras(root, 'event', () => apply());
     takeQuery($('#e-search')); openPanels(root);
     $('#e-search').addEventListener('input', debounce(apply));
     ['#e-type', '#e-mod', '#e-sort'].forEach((s) => $(s).addEventListener('change', apply));
     choiceGroup($('#e-karma'), 'k', (v) => { karma = v; apply(); });
     apply();
+    return extras.stop;
   }
   return { html, bind };
 }
 
 export function weatherView(data) {
-  const w = data.weather;
+  const w = data.weather, { news } = data;
   const mods = countBy(w, (e) => e.mod);
   const html = `
     <details class="help-box">
@@ -115,6 +123,7 @@ export function weatherView(data) {
     </details>
     <div class="toolbar">
       <input class="search" type="search" id="w-search" placeholder="Wetter suchen …" autocomplete="off" enterkeyhint="search">
+      ${budgetBar(favFlag())}
       ${karmaChips('w', w)}
       <div class="filters-row"><select class="select" id="w-mod" aria-label="Herkunft">${options(uniqSorted([...mods.keys()]), mods, 'Alle Herkünfte')}</select></div>
     </div>
@@ -123,17 +132,19 @@ export function weatherView(data) {
   function bind(root) {
     const $ = (s) => root.querySelector(s);
     let karma = '';
-    const show = pagedList($('#w-list'), $('#w-count'), (e) => eventCard({ ...e, type: 'weather', cooldownDays: 0, de: '' }, 'weather'), 'Nichts gefunden.');
+    const show = pagedList($('#w-list'), $('#w-count'), (e) => eventCard({ ...e, type: 'weather', cooldownDays: 0, de: '' }, 'weather', news), 'Nichts gefunden.');
     const apply = () => {
       const q = norm($('#w-search').value), mod = $('#w-mod').value, m = makeMatcher(q);
-      show(w.filter((e) => (!karma || e.karma === karma) && (!mod || e.mod === mod) && m(`${plain(e.label)} ${e.defName} ${e.text}`))
+      show(w.filter((e) => extras.passes(e) && (!karma || e.karma === karma) && (!mod || e.mod === mod) && m(`${plain(e.label)} ${e.defName} ${e.text}`))
         .sort((a, b) => a.cost - b.cost || plain(a.label).localeCompare(plain(b.label), 'de')));
     };
+    const extras = bindExtras(root, 'weather', () => apply());
     takeQuery($('#w-search'));
     $('#w-search').addEventListener('input', debounce(apply));
     $('#w-mod').addEventListener('change', apply);
     choiceGroup($('#w-karma'), 'k', (v) => { karma = v; apply(); });
     apply();
+    return extras.stop;
   }
   return { html, bind };
 }

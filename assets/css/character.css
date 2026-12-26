@@ -305,6 +305,11 @@
 .want-list .goal-side:empty { display: none; }
 .act-tile .at-lab { overflow-wrap: normal; word-break: normal; hyphens: auto; }
 
+/* Kolonisten-Karte (share-card.js) */
+.ch .ch-share.ch-cardbtn { right: 52px; }
+.sc-box { display: grid; place-items: center; min-height: 120px; }
+.sc-img { width: auto; max-width: 100%; height: auto; max-height: 62vh; border-radius: var(--radius); }
+
 /* Beschriftung nie abschneiden – Name und Wert oben, Balken darunter */
 .bgrid > .brow:not(.mood-row) { grid-template-columns: minmax(0, 1fr) auto; row-gap: 3px; min-height: 0; padding: 3px 0 4px; }
 .bgrid > .brow:not(.mood-row) .bl { grid-column: 1; grid-row: 1; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; }

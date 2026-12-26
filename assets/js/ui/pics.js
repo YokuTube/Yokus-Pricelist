@@ -6,18 +6,18 @@
 // Ergebnis je Schlüssel wird gemerkt: kein Flackern beim Neuzeichnen; Live-Bilder bis zu 3 Wiederholungen (3/6/12 s), dann aufgeben.
 import * as live from '../live/api.js';
 
-let known = {}; // key -> kurzer Hash (aus RICSExtras_Labels.json "icons")
+let known = new Set();    // Schlüssel, zu denen es eine Datei in data/icons gibt
 const good = new Map();   // key -> url, die funktioniert hat
 const bad = new Set();    // urls, die fehlgeschlagen sind
 
-export function setIcons(map) { known = map && typeof map === 'object' ? map : {}; }
+export function setIcons(keys) { known = new Set(keys); }
 /** Gibt es ein exportiertes Symbol (data/icons) für den Schlüssel? */
-export const hasStaticPic = (key) => known[key] !== undefined;
+export const hasStaticPic = (key) => known.has(key);
 
-/** Mögliche Adressen in Reihenfolge der Vorzugs. */
+/** Mögliche Adressen in Reihenfolge des Vorzugs. */
 function candidates(key) {
   const out = [];
-  if (known[key] !== undefined) out.push(`data/icons/${encodeURIComponent(key)}.png?v=${encodeURIComponent(known[key])}`);
+  if (known.has(key)) out.push(`data/icons/${encodeURIComponent(key)}.png`);
   if (live.isLive()) { const u = live.imgUrl(key); if (u) out.push(u); }
   return out.filter((u) => !bad.has(u));
 }
