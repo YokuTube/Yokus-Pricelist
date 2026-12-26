@@ -1,5 +1,5 @@
-// RICS Live: Verbindung zur Live-Schnittstelle der Mod (siehe RICS-Live/docs/API.md). Einziger Zugang für alle anderen Dateien:
-//   import * as live from '…/live/api.js'
+// RICS Live: Verbindung zur Live-Schnittstelle der Mod (siehe RICS-Live/docs/API.md). Einziger Zugang für alle anderen Dateien.
+// Benutzen mit: import * as live from '…/live/api.js'
 // Läuft still im Hintergrund: Ist die Mod nicht erreichbar, passiert nichts Sichtbares.
 // Ereignisse (on/onWhile): 'change' (live/offline, verknüpft/abgemeldet), 'me' (neue Daten zu mir), 'notice' (Hinweistext).
 import { S, on, emit, request, stripTags } from './http.js';

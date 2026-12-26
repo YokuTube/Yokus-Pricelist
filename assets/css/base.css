@@ -48,6 +48,9 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+/* Springt die Seite zu einem Element (Tab-Taste, Direktlink), darf es nicht unter Reiterzeile oder Stream liegen */
+html, body { scroll-padding-top: calc(var(--tabs-h, 49px) + var(--dock-h, 0px) + 8px); }
+html:has(body.stream-bottom) { scroll-padding-bottom: calc(var(--bot-h, 0px) + 8px); }
 body {
   margin: 0;
   background: var(--bg);

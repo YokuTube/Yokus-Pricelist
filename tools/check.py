@@ -1,10 +1,10 @@
 """Schnellprüfung des Projekts - vor jedem Commit ausführen (nur Python-Standardbibliothek).
 
 Start:  python tools/check.py          (prüfen)
-        python tools/check.py --fix    (zusätzlich die modulepreload-Liste in index.html neu schreiben)
+        python tools/check.py --fix    (zusätzlich docs/landkarte.md und die modulepreload-Liste in index.html neu schreiben)
 
 Prüft: JS-Importe (Datei und Name vorhanden, unbenutzte Importe/Exporte, Ringe), Dateigrößen, JSON-Dateien,
-Verweise in index.html, die Datei-Landkarte (docs/landkarte.md) und dass keine fremden Dateien in data/ liegen.
+Verweise in index.html, docs/landkarte.md und dass keine fremden Dateien in data/ liegen.
 """
 import json
 import os
@@ -13,8 +13,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS_ROOT = os.path.join(ROOT, 'assets', 'js')
-MAX_LINES = {'.js': 300, '.css': 400}
-BIG_OK = {}      # Datei -> erlaubte Zeilen, mit Begründung im Kommentar
+MAX_LINES = {'.js': 300, '.css': 400}     # größer: nach Thema aufteilen
 MAP = 'docs/landkarte.md'
 errors, hints = [], []
 
@@ -122,7 +121,7 @@ errors += [f'{rel(p)}: wird von main.js aus nicht geladen' for p in mods if p no
 # ---------- Größe ----------
 for folder, ext in (('assets/js', '.js'), ('assets/css', '.css')):
     for p in walk(folder, ext):
-        n, limit = read(p).count('\n'), BIG_OK.get(rel(p), MAX_LINES[ext])
+        n, limit = read(p).count('\n'), MAX_LINES[ext]
         if n > limit:
             errors.append(f'{rel(p)}: {n} Zeilen (höchstens {limit}) - nach Thema aufteilen')
 
@@ -159,16 +158,56 @@ for n in sorted(os.listdir(os.path.join(ROOT, 'data'))):
     except ValueError as e:
         errors.append(f'data/{n}: kein gültiges JSON ({e})')
 
-# ---------- Landkarte ----------
-mp = os.path.join(ROOT, *MAP.split('/'))
-if os.path.exists(mp):
-    text = read(mp)
-    listed = set(re.findall(r'`((?:assets|tools)/[\w./-]+\.\w+)`', text))
-    here = {rel(p) for f, e in (('assets/js', '.js'), ('assets/css', '.css')) for p in walk(f, e)}
-    errors += [f'{MAP}: {x} fehlt in der Liste' for x in sorted(here - listed)]
-    errors += [f'{MAP}: {x} gibt es nicht (mehr)' for x in sorted(listed) if not os.path.exists(os.path.join(ROOT, x))]
-else:
-    errors.append(f'{MAP} fehlt')
+# ---------- Landkarte: eine Zeile je Datei, erzeugt aus der ersten Zeile der Datei ----------
+FOLDERS = [
+    ('assets/js', 'Start und seitenweite Teile'),
+    ('assets/js/core', 'Helfer ohne Fachwissen – kennen weder Preisliste noch Live-Mod'),
+    ('assets/js/ui', 'Bausteine, die Preisliste und Live-Teil gemeinsam nutzen'),
+    ('assets/js/shop', 'Preisliste: je Reiter eine Datei'),
+    ('assets/js/live', 'Live-Teil: Verbindung und alles, was auf jedem Reiter läuft'),
+    ('assets/js/live/views', 'Live-Teil: je Reiter eine Datei'),
+    ('assets/js/live/game', 'Live-Teil: Abschnitte des Reiters „Spiel“'),
+    ('assets/js/live/character', 'Live-Teil: Charakter-Ansicht, je Bereich eine Datei (Schnittstelle: Kopf von view.js)'),
+    ('assets/js/map', 'Reiter „Karte“'),
+    ('assets/js/stream', 'Twitch-Stream und -Chat auf der Seite'),
+    ('assets/css', 'Aussehen, Reihenfolge wie in index.html (später gewinnt)'),
+    ('tools', 'Werkzeuge für den eigenen Rechner'),
+    ('tools/fake', 'Testdaten des Testservers live-fake.py'),
+]
+
+
+def first_line(p):
+    for line in read(p).splitlines():
+        text = re.sub(r'^\s*(//|/\*|"""|<#|@echo off|rem|#)|\*/\s*$|"""\s*$', '', line, flags=re.I).strip()
+        if text:
+            return text
+    return ''
+
+
+out = ['# Landkarte: welche Datei wofür?', '',
+       '> Erzeugt mit `python tools/check.py --fix` aus der ersten Zeile jeder Datei – nicht von Hand ändern, sondern dort.', '']
+for folder, title in FOLDERS:
+    out += [f'## `{folder}/` – {title}', '']
+    names = [n for n in sorted(os.listdir(os.path.join(ROOT, folder))) if os.path.splitext(n)[1] in ('.js', '.css', '.py', '.mjs', '.ps1', '.bat') and n != '__init__.py']
+    if folder == 'assets/css':
+        names = [os.path.basename(x) for x in linked if x.endswith('.css')]
+    for n in names:
+        text = first_line(os.path.join(ROOT, folder, n))
+        if len(text) < 15:
+            errors.append(f'{folder}/{n}: erste Zeile muss kurz sagen, wofür die Datei da ist')
+        out.append(f'- `{n}` – {text}')
+    out.append('')
+here = {os.path.dirname(rel(p)) for f, e in (('assets/js', '.js'), ('assets/css', '.css')) for p in walk(f, e)}
+errors += [f'{x}/: Ordner fehlt in FOLDERS (tools/check.py)' for x in sorted(here - {f for f, _ in FOLDERS})]
+text, target = '\n'.join(out).rstrip() + '\n', os.path.join(ROOT, *MAP.split('/'))
+if not os.path.exists(target) or read(target) != text:
+    if '--fix' in sys.argv:
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+        print(f'{MAP}: neu geschrieben')
+    else:
+        errors.append(f'{MAP} ist veraltet - python tools/check.py --fix')
 
 for h in hints:
     print('Hinweis:', h)

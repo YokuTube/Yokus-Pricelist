@@ -1,4 +1,4 @@
-// Abklingzeiten (Cooldowns) dort anzeigen, wo sie gebraucht werden.
+// Abklingzeiten auf Karten, Knöpfen und Bannern anzeigen (ändert fremde Ansichten nachträglich im DOM).
 // Quellen (alles optional – ohne Live-Mod oder mit alter Mod-Version passiert hier nichts):
 //   global (gilt für alle): GameInfo.cooldowns  (/api/game)   -> "⏱ für alle noch …"
 //   persönlich (nur ich):   me.cooldowns        (/api/me)      -> "⏱ du noch …"

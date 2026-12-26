@@ -22,8 +22,7 @@ body.stream-side-right .duel-strip { right: var(--side-w); }
 body.stream-side-left.stream-beside .duel-strip { left: calc(var(--side-w) + var(--chat-w)); }
 body.stream-side-right.stream-beside .duel-strip { right: calc(var(--side-w) + var(--chat-w)); }
 
-/* ---------- Stream-Leiste oben (Twitch-Player und -Chat) ----------
-   Gehört zu assets/js/stream.js. Menü am Knopf "Stream" im Kopf (.stream-menu/.stream-panel) steht in site.css. */
+/* ---------- Stream-Leiste oben (Twitch-Player und -Chat) ---------- */
 .stream-dock-wrap { --sh: 36vh; padding-top: 8px; padding-bottom: 8px; background: var(--bg); border-bottom: 1px solid var(--border); position: relative; z-index: 15; }
 .stream-dock-wrap[hidden] { display: none; }
 .stream-dock-wrap.collapsed { padding-top: 0; padding-bottom: 0; }

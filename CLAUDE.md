@@ -1,54 +1,61 @@
 # Yokus Store (GitHub Pages) – Projektanleitung
 
-Antworte auf Deutsch. Öffentliche Preislisten-/Befehlsseite für Andreas' RICS-Stream. Repo: `github.com/YokuTube/Yokus-Pricelist` (Fork von `ekudram/RICS-Pricelist`, inzwischen komplett neu geschrieben – ein „Sync fork“ vom Original würde Konflikte erzeugen). Gemeinsame Regeln: `../CLAUDE.md`.
+Antworte auf Deutsch. Öffentliche Preislisten-/Befehlsseite für Andreas' RICS-Stream (RimWorld). Repo: `github.com/YokuTube/Yokus-Pricelist` (Fork von `ekudram/RICS-Pricelist`, komplett neu geschrieben – ein „Sync fork“ vom Original würde Konflikte erzeugen). Reines HTML/CSS/JS ohne Build-Schritt. Gemeinsame Regeln: `../CLAUDE.md`.
 
-## Stand
-- **Live** unter https://yokutube.github.io/Yokus-Pricelist/ (GitHub Pages, Branch `main`), seit 9.10.2026 (Neuaufbau).
-- **Upload per Knopf, keine Automatik** (Nutzer wollte ausdrücklich nichts Dauerhaftes/Zeitgesteuertes; ändert die Daten nur alle paar Wochen): In der RICS-Leiste gibt es den Eintrag „Preisliste hochladen“ (Mod `RICS-Extras`, `src/PricelistButton.cs`), der `tools/sync-data.ps1` im Hintergrund startet und das Ergebnis im Fenster zeigt. Pfad zum Skript in den Mod-Einstellungen. Frühere Versuche mit Aufgabenplanung/Wächter wurden verworfen und entfernt – **nicht wieder einführen**.
-- Twitch-Senden ist **bewusst aus** (`data/site-config.json` leer; Nutzer will keine Twitch-App registrieren) – nicht wieder einschalten ohne Rückfrage.
-- Die RICS-Item-Einstellungen wurden am 9.10.2026 auf den alten Stand (ca. 70 Items) zurückgesetzt; Sicherung unter `...\Config\CAP_ChatInteractive\Backups\StoreItems_vor_Rueckstellung_*.json`.
+**Live:** https://yokutube.github.io/Yokus-Pricelist/ (GitHub Pages, Branch `main`). Was auf `main` landet, ist nach 1–2 Minuten öffentlich.
+
+## So findest du dich zurecht (nicht alles durchsuchen!)
+
+1. **`docs/landkarte.md`** – eine Zeile je Datei. Zuerst dort nachsehen, dann nur die passende Datei öffnen.
+2. Details stehen im Ordner selbst: `assets/js/shop/CLAUDE.md`, `assets/js/live/CLAUDE.md`, `assets/js/map/CLAUDE.md`, `assets/js/stream/CLAUDE.md`.
+
+| Thema | Code | Aussehen |
+|---|---|---|
+| Preisliste: Start, Befehle, Items, Events, Wetter, Traits, Rassen, Mods | `assets/js/shop/` | `shop.css` |
+| Live-Teil: Leiste, Verbinden, Kaufen, Abstimmung, Duell, Abklingzeiten | `assets/js/live/` | `live.css`, `cooldowns.css` |
+| Charakter-Ansicht (18 Bereiche) | `assets/js/live/character/` | `character.css`, `character-areas.css` |
+| Reiter Ich, Kolonie, Spiel, Ereignisse, Gedenken | `assets/js/live/views/`, `…/live/game/` | `colony.css`, `game.css`, `events.css` |
+| Karte | `assets/js/map/` | `map.css` |
+| Twitch-Stream und -Chat | `assets/js/stream/` | `stream.css` |
+| Reiter anlegen/umbenennen | `assets/js/tabs.js` | `base.css` |
+| Farben, Knöpfe, Karten, Kopf | – | `base.css` |
+| Texte zu Befehlen/Events | `data/commands.json`, `data/event-notes.json` | – |
+
+## Nach jeder Änderung
+
+```
+python tools/check.py --fix     Importe, Dateigrößen, JSON; schreibt docs/landkarte.md und die Vorlade-Liste in index.html
+node tools/test.mjs             Bedientests im Browser mit simulierter Live-Mod (braucht Playwright; in der Cloud vorhanden)
+```
+
+- **Eine Datei = ein Thema**, JS höchstens 300, CSS höchstens 400 Zeilen (prüft `check.py`). Wird es mehr: nach Thema aufteilen.
+- **Erste Zeile jeder Datei** sagt kurz, wofür sie da ist – daraus entsteht die Landkarte.
+- Wer was benutzen darf: `core` kennt niemanden · `ui` nur `core` und `live/api.js` · `shop`, `live`, `map`, `stream` nutzen `core`/`ui` · keine Import-Ringe.
+- Neue Funktion lieber in die passende Datei als in eine neue Sammeldatei. Gleiches nicht doppelt bauen: Listen `pagedList`, Knopfgruppen `choiceGroup`, Browser-Speicher `core/storage.js`, Balken `live/ui.js`, Bilder `ui/pics.js` und `live/images.js`.
 
 ## Regeln
-- **Neue größere Änderungen an der öffentlichen Seite vorher kurz bestätigen lassen** (der Nutzer hat den Neuaufbau freigegeben).
-- Nur die sieben Dateien aus `tools/sync-data.ps1` (`$Allowed`) dürfen aus dem RICS-Config-Ordner ins Repo – nie `viewers.json` oder Einstellungsdateien mit Tokens.
+
+- **Neue größere Änderungen an der öffentlichen Seite vorher kurz bestätigen lassen.**
+- **Upload per Knopf, keine Automatik** (ausdrücklicher Wunsch): Eintrag „Preisliste hochladen“ in der RICS-Leiste (Mod `RICS-Extras`, `src/PricelistButton.cs`) startet `tools/sync-data.ps1`. Aufgabenplanung, Wächter oder Zeitpläne **nicht wieder einführen**.
+- Pfade, auf die das Spiel zugreift, **nicht verschieben**: `tools/sync-data.ps1`, `data/*.json`, `data/icons/*.png`.
+- Nur die acht Dateien aus `$Allowed` in `sync-data.ps1` dürfen aus dem RICS-Config-Ordner ins Repo – nie `viewers.json` oder Einstellungen mit Tokens.
+- Twitch-Senden ist **bewusst aus** (`data/site-config.json` leer) – nicht ohne Rückfrage einschalten.
+- Branch `live` schreibt die Mod per force push (`live.json` = Adresse der Schnittstelle) – **nicht** in `main` mergen, nicht löschen.
 - `.ps1`-Dateien nur mit ASCII-Zeichen (Windows PowerShell 5.1 liest BOM-loses UTF-8 falsch).
-- Handy zuerst denken: 44-px-Ziele, keine Querscroll-Seiten, Filter am Handy eingeklappt.
+- Handy zuerst: 44-px-Ziele, keine Querscroll-Seiten, Filter am Handy eingeklappt.
+- **Sicherheit:** Fremdtext (Spiel, Zuschauer, Mods) nie roh in HTML: `esc()` aus `core/html.js`, im Live-Teil `esc()` aus `live/ui.js`. `index.html` erlaubt per Content-Security-Policy nur eigene Skripte – keine Inline-Skripte und kein `onclick="…"`; neue fremde Adressen (z. B. iframes) dort eintragen.
 
-## Aufbau
-- `index.html` – Gerüst; `assets/css/site.css` – hell/dunkel über Variablen
-- `assets/js/main.js` Start/Router (Hash `#/befehle`, `#/items` …, `#/befehle/<cmd>` = Direktlink), `data.js` lädt+bereinigt JSON, `views.js` alle Ansichten, `chat.js` optionales Senden über Twitch, `util.js` Helfer (Suche mit Wortstamm/Synonymen: `makeMatcher`)
-- **Paket B (Symbole statt Text, Okt 2026):** `assets/js/live-visual-b.js` (Live: Gespräche als Porträt–Symbol–Porträt, Zeitleisten-Symbole, Gedanken-/Gesundheits-/Ausrüstungs-/Brief-Symbole, `imgUrl` für `/api/img/<key>`) und `assets/js/visual-b.js` (Preislisten-Seiten: Gut/Schlecht-Symbole, Münzen `coin()`, Uhr `clock()`, Item-/Befehls-Symbole, Eigenschaften gut/schlecht per `traitTone`). CSS in `site.css` ab dem Block „Paket B“. Neue Mod-Felder (`social[].kind/good/icon`, `thoughts[].icon`, `gear.weaponItem/apparelItems`, `wants.list[].pct` …) sind optional – ohne sie fällt alles auf die alte Darstellung zurück.
-- `data/*.json` – RICS-Exporte (per Skript aktualisiert) + von Hand gepflegt: `commands.json` (Befehlsdoku), `event-notes.json` (Erklärungen, deutsche Namen), `site-config.json` (Twitch-Senden an/aus), `meta.json` (Stand, vom Skript)
-- `tools/` – `sync-data.ps1` (kopieren, prüfen, committen, pushen; `-DryRun`, `-NoPush`), `sync-pricelist.bat`, `preview.bat` + `dev-server.py` (lokale Vorschau ohne Zwischenspeicher)
+## Entscheidungen, die für alles gelten
 
-## Wichtige Entscheidungen
-- **Spiegelt exakt RICS:** Item „kaufbar“ nur bei `Enabled`; `!use/!equip/!wear` nur bei jeweiligem Schalter. Ausgeschaltete Items sind ausgeblendet, werden aber bei der Suche erklärt („gibt es, wird gerade nicht verkauft“). Befehle: live aus `CommandSettings.json` (an/aus, Berechtigung, Alias).
-- **Befehlsnamen (laut RICS-Quellcode):** Items: RICS sucht DefName, gespeicherten CustomName oder den **aktuellen Spielnamen ohne Leerzeichen** → Seite zeigt den deutschen Spielnamen (aus `data/RICSExtras_Labels.json`, exportiert von RICS Extras beim „Preisliste hochladen“) und Befehl `!buy granitblöcke`; bei Sonderzeichen/Doppelnamen den DefName. Events/Wetter: RICS sucht nur DefName oder den gespeicherten ENGLISCHEN Namen → deutscher Name angezeigt, Befehl immer mit DefName (`!event ShipChunkDrop`). Nie Unterstriche statt Leerzeichen.
-- Einstieg in die Kolonie ist `!join` (= `!joinqueue`), dann `!acceptpawn`. `!pawn` je nach Streamer-Einstellung Kauf oder Liste.
-- Erwartet: eine Mod übersetzt RICS bald ins Deutsche → nichts hart auf englische Befehle/Labels verdrahten; Aliase anzeigen (geschieht über `CommandSettings.json`).
-- Senden über Twitch ist freiwillig (Implicit Grant, Scope `user:write:chat`), standardmäßig aus; ohne Anmeldung nur Kopieren.
-
-## Live-Teil (Mod RICS Live) und Stream
-- `assets/js/live.js` + `live-views.js`: Reiter **Ich / Kolonie / Spiel**, Live-Leiste, Verbinden (`!link`), Kaufen per Knopf – nur sichtbar, wenn die Mod RICS Live läuft (Adresse aus Branch `live`, `live.json`, über GitHub-API). Ohne Mod verhält sich die Seite exakt wie vorher. Schnittstelle: `../RICS-Live/docs/API.md`. Test ohne Spiel: `tools/live-fake.py` + `?live=http://127.0.0.1:8790` (wirkt nur auf localhost).
-- **Wildshow: archiviert (2026-11-14).** Das Projekt wird nicht mehr benutzt; aller Show-Code (Show-Reiter, Gate, Nebel auf der Karte, Fake-Show im Testserver) wurde aus der Seite entfernt. Die Seite kennt nur noch das Hauptspiel.
-- `assets/js/stream.js` + `assets/css/stream.css`: **Stream-Leiste** (kein Reiter mehr) zwischen Reitern und Inhalt, auf allen Reitern gleich (Twitch-Kanal `dasyoku`, offizielle Einbettung, `parent=location.hostname`). Breit: Video links (16:9), Chat rechts gleich hoch, Höhe ≤ ca. 36 vh; klebt unter der Reiterleiste (`--tabs-h`, von main.js gemessen), wenn Fenster ≥ 700 × 900 px, sonst scrollt sie mit. Handy (< 700 px): Video volle Breite, Chat darunter 260 px hoch. Knöpfe in der Leiste: „Chat ✕“, „Stream ✕“, „Einklappen ▴“ (schmale Zeile „Stream läuft – aufklappen“; der Player läuft dann klein unten rechts weiter). Wieder einschalten über den Knopf „Stream“ im Kopf. Zustand in localStorage `ys-stream` (`player`, `chat`, `collapsed`). Player und Chat-iframes werden nie verschoben oder neu aufgebaut (nur CSS-Klassen) – sonst Neuladen/Tonabriss. Player lädt nie von selbst (Klick nötig, kein doppelter Ton); Chat nur, wenn Chat an ist. `#/stream` leitet auf Start um und klappt die Leiste auf. Streamer kann alles per `streamAllowed()` abschalten.
-  - **Position** (Knöpfe ◧ Links / ▭ Oben / ◨ Rechts in der Werkzeugzeile, nur bei Fenster ≥ 1200 px; gemerkt in `ys-stream.pos`): Seitenlage = `#stream-wrap` wird per Klassen `body.stream-side(-left/-right)` zur festen Vollhöhe-Spalte (Video 16:9 oben, Chat füllt den Rest), `body` bekommt padding in Spaltenbreite `--side-w`. Standard ohne Wahl: ≥ 1400 px und breiter als ~4:3 → Rechts, sonst Oben. Breite ziehbar am Innenrand (`#stream-resizer`, Pointer Events, 320 px bis 50 %, `ys-stream.w`, Doppelklick = 440 px; während des Ziehens `body.stream-dragging` → iframes `pointer-events:none`). Eingeklappt oder beides zu = normale Zeile oben (kein Seitenlayout). Abstimmungskarte/Nach-oben-Knopf/Hinweis weichen der Spalte aus. Positionswechsel nur Klassen – iframes bleiben identisch (per JS geprüft). Logik `applyLayout()` in stream.js; main.js misst `--tabs-h` auch bei Event `ys-layout`.
-- **Optik-Paket A** (`assets/js/live-visual-a.js` + `assets/css/live-visual-a.css`, Klassen mit eigenen Präfixen `ov-`, `cd-`, `gc2`, `stk`, `fac2`, `pring`, `rk-`/`pd-`, `mm-`, `kt-`, `tz-`, `dm-`): Spielgrafiken statt Text für Spiel (Übersicht als Symbolreihe, Zustände, Vorräte, Fraktionen/Besucher, Forschung mit Fortschrittsring, Koloniewert-Punkte), Gedenken, Ranglisten (Podest), Gemeinschaftsziele, Kolonistenkacheln, Live-Leiste, Start (Symbolkarten, Item-Streifen). Funktionen bekommen die Hilfen aus live-views.js per `A.init({...})` (in `initLiveUi`). Bilder: `iconImg(key, ersatz)` → `/api/img/<key>`, Ersatzsymbol bei 404. Alle neuen Felder der Schnittstelle sind optional. Kopf: nur die Reiterzeile (`.tabs-bar`, 49 px, eine Zeile, Container-Query `tabsbar`: schmal = nur Symbole + aktiver Name) klebt; die Live-Leiste steht davor und scrollt weg. Stream & Chat starten unter 700 px eingeklappt, solange `ys-stream` leer ist.
-- Branch `live` wird von der Mod per force push beschrieben – **nicht** in `main` mergen, nicht löschen.
+- Erwartet: Eine Mod übersetzt RICS bald ins Deutsche → nichts hart auf englische Befehle/Namen verdrahten; Aliase kommen aus `CommandSettings.json`.
+- Die Wildshow ist archiviert (2026-11-14); die Seite kennt nur das Hauptspiel.
+- Die RICS-Item-Einstellungen wurden am 9.10.2026 auf den alten Stand (ca. 70 Items) zurückgesetzt; Sicherung unter `...\Config\CAP_ChatInteractive\Backups\StoreItems_vor_Rueckstellung_*.json`.
+- Start ohne Aussetzer: `early.js` (gespeichertes Design, einmaliges Neuladen, wenn der Browser nach einem Update alte und neue Dateien mischt) läuft vor den Modulen.
 
 ## Lokal ansehen
-`python -m http.server 8765` im Projektordner (oder `preview_start pricelist` aus `../.claude/launch.json`).
-- **Abklingzeiten** (`assets/js/cooldowns.js` + `assets/css/cooldowns.css`, in main.js eingebunden): zeigt Cooldowns nachträglich per DOM dort an, wo sie gebraucht werden – Plakette „⏱ für alle noch …“ (global, `GameInfo.cooldowns`) bzw. „⏱ du noch …“ (nur eigene, `me.cooldowns`) auf Event-/Item-Karten, gesperrter ⚡-Knopf bzw. `[data-act]`-Knopf mit Restzeit (`data-cd-text`), Banner auf Events/Wetter/Items, Chip auf der Befehle-Seite. Gilt beides, gewinnt die längere Restzeit. Echtzeit zählt lokal, Spielzeit nur per Poll. Ohne Mod/alte Mod: nichts. Test: `tools/live-fake.py` (Umgebung `FAKE_ITEM_LOCK`, `FAKE_TYPE_LOCK`, `FAKE_ALL_LOCK`).
-- **Feedback** (`assets/js/feedback.js`, CSS-Block „Feedback“ in `site.css`): Knopf 💬 im Kopf + Fußzeile, schwebendes Fenster (weicht `#stream-wrap` aus, nie über Stream/Chat), sendet `POST /api/feedback` über `live.sendFeedback`; nur bei laufender Mod, sonst Hinweis. Nur `textContent`. Lesen: `../RICS-Live/tools/feedback-lesen.py`. Test: `tools/live-fake.py` (schreibt in Temp bzw. `FAKE_FEEDBACK_FILE`).
-- **Eigene Frage des Streamers** (`/api/vote` mit `kind: "frage"`, `question`, `answers`, `votes`): schwebende Abstimmungskarte in `live-views.js` (startet aufgeklappt, Umstimmen erlaubt). Test: `FAKE_ASK=1` beim Start von `tools/live-fake.py`.
 
-- **Kaufen mit Menge, Traits ändern (2026-10-24, Rückmeldungen):** Jede Item-Zeile mit Kaufknopf (Items, Schaufenster, Suchergebnisse) nutzt `qtyBox()`/`showItemRow()` in `views.js` (Menge, Summe, Befehl trägt die Menge); `markBuyable()` in `live-views.js` setzt „Sofort kaufen/benutzen/ins Gepäck“ nur in Zeilen mit Mengenwahl oder bei ausdrücklicher Zahl im Befehl. `+`/`−` zählen beim Gedrückthalten schnell weiter (Pointer Events); global `touch-action: manipulation` (`:where(...)` am Anfang von `site.css`) gegen Doppeltipp-Zoom. `assets/js/trait-panel.js` (Reiter Traits): eigene Eigenschaften aus `/api/me`, alle kaufbaren mit Suche/Wirkung, Auswahl baut `!addtrait/!removetrait/!replacetrait`; Ausführen über den Sofort-Knopf (Preis aus `priceOf`). `HIDDEN_TRAITS` wohnt dort. `live-fake.py` ändert Eigenschaften von „yoku“ wirklich.
+`tools\preview.bat` oder `python tools/dev-server.py` → http://localhost:8765 (nicht per Doppelklick auf `index.html`). Mit Live-Teil ohne Spiel: zusätzlich `python tools/live-fake.py`, dann http://localhost:8765/?live=http://127.0.0.1:8790 (`?live=` wirkt nur auf localhost). Schalter des Testservers stehen in `assets/js/live/CLAUDE.md`.
 
-## Review 2026-10-24
-- Behoben: `live.js` zählte jedes `503` (auch „Noch keine Daten“ bei `/api/map`) als Verbindungsfehler und ging nach zwei Treffern „offline“; jetzt nur noch 503 ohne eigenen Text oder mit „Spiel“ im Text.
-- Aufgeräumt: ungenutzte Funktionen/Importe (`pictureStats`, `hasPic`, `coinHtml`, `EV_FILTERS`, `coinsHtmlStatic`, …) und ca. 120 CSS-Regeln ohne zugehörige Klasse in HTML/JS entfernt. Dynamisch gebildete Klassen (`k-…`, `c-…`, `wk-num p0–p4`, `pdot s1–s3`) bleiben.
-- Bekannt/offen: `aria-live="polite"` auf dem ganzen `#view` ist grob (viel Vorlesen bei Neuzeichnen).
-- Test ohne Spiel: `python tools/live-fake.py` (Port als Argument, Standard 8790).
-- **Karte mehr (2026-10-24, Vorgabe `../RICS-Live/docs/plans/2026-10-24-karte-mehr.md`)**: `map.js` zeigt zusätzlich `maps[].animals` (Tierbild über `/api/animalimg/<kind>`, Ersatz `/api/img/<kind>`, dann 🐾), `strangers` (rel: enemy rot / guest blau / prisoner+slave orange / other grau), `buildings[].id` + `k` (bench/table/seat/turret/storage/joy/power/light/plant/med/other) mit Symbolen ab Zoom 6; Gebäude-Infokarte über `/api/map/thing/<id>` (202 = „lädt …“, Wiederholung alle 1,2 s). Alles auf Canvas, Treffertest über Koordinaten (Figuren 44 px, Gebäude min. 22 px, Wände nicht antippbar); Filter-Chips in localStorage `ys-map-filter`; Folgen für Tiere/Fremde; Gelände per ImageData ein Pixel je Feld (Zeichen f b m i c), Neu-Laden bei `terrainVer`. Alle Felder optional. Test: `tools/live-fake.py` (250×250-Gelände, `FAKE_MANY_BLDS=0` ohne die 900 Probe-Gebäude, `terrainVer` steigt alle 2 min).
-- **Karte mit Spielgrafik (2026-10-24, Vorgabe `../RICS-Live/docs/plans/2026-10-24-karte-spielgrafik.md`)**: `map.js` lädt bei `terrain.defs/cells` je Boden-Def die Kachel `/api/img/tr_<def>` und Gebäudebilder `/api/img/t_<def>` (`buildings[].def/rot`) über den gemeinsamen Lader `GFX` (3 gleichzeitig, 404 = später erneut mit Rückzug, Durchschnittsfarbe je Kachel für die Übersicht). Übersicht (< 5 px je Feld) bleibt das 1-Pixel-Bild; darüber Stücke à 32×32 Felder (Offscreen-Canvas, 8 bzw. 16 px je Feld, je Bild höchstens ~6 ms neu bauen, LRU 48 MB, nur betroffene Stücke neu bei nachgeladener Kachel/`terrainVer`). Gebäude mit Spielbild ab 6 px je Feld, sonst Farbkästchen; Wände als zusammenhängende Fläche mit Kante nur an freien Seiten; aufklappbare Legende. Gelände jetzt mit Feldmitte auf der Koordinate (halbes Feld Versatz behoben). Test: `tools/live-fake.py` liest lose PNGs aus dem Workshop (nur lesen; fehlende → 404 = Ersatzweg), `FAKE_NOGFX=1` = alte Mod ohne `defs`/`cells`/`def`. 404er der Bildabrufe erscheinen als Konsolen-Hinweise (Absicht der Schnittstelle).
-- **Karte: Pflanzen und Materialfarben (2026-10-24, Nachtrag der Vorgabe)**: `terrain.pdefs/pkinds/pcells/penc` (Index 0 = keine; Art grass/bush/tree/crop/other). Übersicht mischt die Pflanzenfarbe über das Bodenpixel (`PL_COL`, bei Filterwechsel neu); gezoomt je Stück eine durchsichtige Pflanzenschicht (1 Feld Rand, damit Kronen über Stückkanten reichen, Bäume 1,6× und nach oben versetzt, Bild `t_<pdef>` über `GFX`, bis zum Laden/404 Mischfarbe). `buildings[].col` färbt Gebäudebilder per Multiplikation (`tinted`, Alpha bleibt, Zwischenspeicher je Bild+Farbe, max. 128 px); Wände ohne Bild füllen mit `col` (Kante dunkler). Filter-Chip „Pflanzen“ (Standard an). Test: `tools/live-fake.py` (`FAKE_NOPLANTS=1` = ohne Pflanzen/`col`; Pflanzenbilder aus losen Workshop-Texturen).
+## Offen / bekannt
+
+- `iconImg`, `geneIcon` und `animalPic` fragen Symbole unter `/api/animalimg/<key>` und bei Fehler unter `/api/img/<key>` ab. Laut früherer Doku sollte `/api/img/` reichen – in der Mod prüfen, welche Adresse für welche Symbole gilt, dann den Umweg in `live/images.js` entfernen.

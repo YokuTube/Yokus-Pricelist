@@ -90,6 +90,8 @@ export function applyLayout() {
   posBar.hidden = false;
   posBar.querySelectorAll('[data-stream-pos="left"], [data-stream-pos="right"]').forEach((btn) => { btn.hidden = window.innerWidth < SIDE_MIN_VIEW; });
   markPressed(posBar, 'data-stream-pos', pos);
+  // Klebt die Leiste oben, muss beim Springen zu einem Element so viel Platz frei bleiben (scroll-padding in base.css)
+  setPx('--dock-h', getComputedStyle(wrap).position === 'sticky' ? wrap.offsetHeight : 0);
   // Reiterleiste neu messen (--tabs-h), falls sich die Breite des Inhalts geändert hat
   window.dispatchEvent(new Event('ys-layout'));
 }

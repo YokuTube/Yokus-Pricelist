@@ -1,4 +1,4 @@
-/* Daten-Karte */
+/* Karte: Fläche, Filter, Infokarte, Legende (assets/js/map). */
 .mp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .mp-subs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
 .mp-sub { flex: 0 0 auto; min-height: 44px; padding: 0 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }

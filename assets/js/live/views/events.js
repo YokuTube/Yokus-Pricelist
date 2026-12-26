@@ -81,7 +81,7 @@ function socialHtml() {
   return socialListHtml(evSocial);
 }
 
-// Paket B: eine Symbolzeile (Briefe/Gespräche | Art-Filter mit Zähler), Karten mit Farbband und großem Symbol
+// Eine Symbolzeile (Briefe/Gespräche | Art-Filter mit Zähler), Karten mit Farbband und großem Symbol
 function eventsLiveHtml(list) {
   const shop = list.filter((e) => !isShopLetter(e));
   const cnt = { all: shop.length, threat: 0, bad: 0, good: 0, neutral: 0 };

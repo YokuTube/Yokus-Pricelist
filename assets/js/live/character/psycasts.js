@@ -1,4 +1,4 @@
-// Psycasts (Vanilla Psycasts Expanded): Pfade ("Stile") mit ihren Psycasts je Stufe; gelernt / lernbar / gesperrt.
+// Bereich „Psycasts“ (Vanilla Psycasts Expanded): Pfade ("Stile") mit ihren Psycasts je Stufe; gelernt / lernbar / gesperrt.
 import { fmt } from '../../core/html.js';
 import { esc, barRow, section } from '../ui.js';
 import { ui } from './state.js';

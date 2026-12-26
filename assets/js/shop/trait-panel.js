@@ -1,4 +1,5 @@
-// Eigenschaften ändern in wenigen Klicks (Reiter „Traits“): eigene Eigenschaften (aus /api/me), alle kaufbaren mit Suche,
+// Eigenschaften des eigenen Kolonisten ändern (oben im Reiter „Traits“): hinzufügen, entfernen, tauschen.
+// Eigene Eigenschaften (aus /api/me), alle kaufbaren mit Suche,
 // Auswahl baut !addtrait / !removetrait / !replacetrait zusammen. Ausführen übernimmt der „Sofort ausführen“-Knopf
 // (live/buy.js → live.act, nur erlaubte Befehle). Ohne Live-Mod/Verknüpfung bleibt nur Kopieren auf den Karten.
 // Fremdtext (Namen/Beschreibungen aus der Mod) läuft ausschließlich durch esc().

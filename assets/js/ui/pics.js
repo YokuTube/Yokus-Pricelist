@@ -1,4 +1,5 @@
-// Bilder für Items, Xenotypen und Rassen – ohne dauerndes Neuladen:
+// Bilder für Items, Xenotypen, Rassen und Eigenschaften in Platzhalter [data-pickey] einsetzen (data/icons oder Live-Mod).
+// Reihenfolge, ohne dauerndes Neuladen:
 //  1. statisches Symbol data/icons/<key>.png (vom Knopf "Preisliste hochladen" erzeugt; nur laden, wenn es laut Liste existiert -> keine 404)
 //  2. Live-Mod /api/img/<key> (nur wenn online)
 //  3. kein Bild -> Platzhalter bleibt stehen

@@ -1,0 +1,223 @@
+// Bedientests im echten Browser (ohne Spiel, mit live-fake.py). Braucht Node und Playwright; dauert ca. 30 Sekunden.
+//
+// Start:  node tools/test.mjs             alle Tests
+//         node tools/test.mjs Stream      nur Tests, deren Name passt (Regex)
+//
+// Die Seite kommt direkt aus dem Projektordner, das Internet ist abgeklemmt (Twitch, GitHub = Attrappen).
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = path.resolve(import.meta.dirname, '..');
+const SITE = 'http://localhost:8765', LIVE_PORT = 8799, LIVE = `http://127.0.0.1:${LIVE_PORT}`;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const only = new RegExp(process.argv[2] || '.');
+
+const fake = spawn(process.platform === 'win32' ? 'python' : 'python3', [path.join(ROOT, 'tools/live-fake.py'), String(LIVE_PORT)], { stdio: 'ignore' });
+const browser = await chromium.launch();
+const results = [], pending = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const expect = (ok, what) => { if (!ok) throw new Error('erwartet: ' + what); };
+
+/** Anfragen beantworten: Seite von der Platte, Live-Mod vom Testserver, alles andere Attrappe. `net` steuert Störungen. */
+async function answer(route, net, site) {
+  const req = route.request(), url = new URL(req.url());
+  if (url.origin === SITE) {
+    net.hits[url.pathname] = (net.hits[url.pathname] || 0) + 1;
+    const special = site?.(url.pathname, net.hits[url.pathname]);
+    if (special) return route.fulfill(special);
+    const file = path.join(ROOT, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname));
+    return fs.existsSync(file) ? route.fulfill({ body: fs.readFileSync(file), contentType: MIME[path.extname(file)] }) : route.fulfill({ status: 404, body: '' });
+  }
+  if (url.origin === LIVE) {
+    const cors = { 'access-control-allow-origin': SITE, 'access-control-allow-headers': 'authorization,content-type,if-none-match', 'access-control-expose-headers': 'ETag' };
+    if (net.down()) return route.abort();
+    if (net.noImages && /\/api\/(img|animalimg|portrait|art)\//.test(url.pathname)) return route.fulfill({ status: 404, headers: cors, body: '' });
+    const headers = { origin: SITE };
+    for (const k of ['authorization', 'content-type', 'if-none-match']) if (req.headers()[k]) headers[k] = req.headers()[k];
+    const res = await fetch(req.url(), { method: req.method(), headers, body: req.method() === 'POST' ? req.postData() : undefined }).catch(() => null);
+    return res ? route.fulfill({ status: res.status, headers: { ...Object.fromEntries(res.headers), ...cors }, body: Buffer.from(await res.arrayBuffer()) }) : route.abort();
+  }
+  const open = { 'access-control-allow-origin': '*' };
+  if (url.hostname === 'api.github.com') return route.fulfill({ status: net.github, headers: open, body: '{}' });
+  if (url.hostname === 'raw.githubusercontent.com') { net.raw += 1; return route.fulfill({ status: 200, headers: open, body: '{"online":false,"stream":false}' }); }
+  return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Attrappe</p>' });
+}
+
+/** o: size [b, h], errors = Konsolenfehler erlaubt, site = eigene Antworten für Dateien der Seite. */
+function test(name, o, run) {
+  if (!only.test(name)) return;
+  pending.push(async () => {
+    const [width, height] = o.size || [1280, 900];
+    const ctx = await browser.newContext({ viewport: { width, height }, locale: 'de-DE', permissions: ['clipboard-read', 'clipboard-write'] });
+    const net = { hits: {}, raw: 0, github: 404, noImages: false, down: () => false }, problems = [];
+    await ctx.route('**/*', (r) => answer(r, net, o.site));
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', (e) => problems.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) problems.push(m.text()); });
+    const open = (hash, live = false) => page.goto(`${SITE}/${live ? `?live=${LIVE}` : ''}${hash}`);
+    const go = (hash) => page.evaluate((h) => { location.hash = h; }, hash);
+    const text = (sel) => page.textContent(sel);
+    try {
+      await run({ page, net, open, go, text });
+      if (problems.length && !o.errors) throw new Error('Konsole: ' + problems[0]);
+      results.push(`ok    ${name}`);
+    } catch (e) { results.push(`FEHLT ${name}: ${e.message.replace(/\s*\n\s*/g, ' ').slice(0, 900)}`); process.exitCode = 1; }
+    await ctx.close();
+  });
+}
+
+const link = async ({ page, open }) => { await open('#/start', true); await page.click('.live-strip [data-live="connect"]'); await page.waitForSelector('.live-me'); };
+const cssPx = (page, name) => page.evaluate((n) => parseInt(getComputedStyle(document.documentElement).getPropertyValue(n), 10), name);
+
+// ---------- Preisliste ----------
+for (const [size, label] of [[[390, 844], 'Handy'], [[1500, 900], 'PC']]) {
+  test(`Alle Reiter öffnen ohne Fehler und ohne Querscrollen (${label})`, { size }, async ({ page, open, go }) => {
+    await open('#/start', true);
+    await page.waitForSelector('.live-strip:not([hidden])');
+    for (const id of await page.$$eval('.tab', (l) => l.map((a) => a.hash))) {
+      await go(id); await sleep(350);
+      expect(!/nicht verfügbar/.test(await page.textContent('#view')), id + ' zeigt Inhalt');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id + ' ohne Querscrollen');
+    }
+  });
+}
+test('Befehl kopieren', {}, async ({ page, open, text }) => {
+  await open('#/befehle/bal');
+  await page.click('.cmd-card[data-cmd="bal"] [data-copy]');
+  expect(await page.evaluate(() => navigator.clipboard.readText()) === '!bal', 'Zwischenablage enthält !bal');
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('gesperrt')); document.execCommand = () => false; });
+  await page.click('.cmd-card[data-cmd="bal"] [data-copy]'); await sleep(80);
+  expect(/klappt hier nicht/.test(await text('#toast')), 'Fehlschlag wird gemeldet');
+});
+test('Startsuche findet dasselbe wie der Reiter', {}, async ({ page, open, text }) => {
+  await open('#/start');
+  await page.fill('#u-search', 'überfall');
+  await page.waitForSelector('#u-results a[href="#/events"]');
+  const n = (await text('#u-results')).match(/Events \((\d+)\)/)[1];
+  await page.click('#u-results a[href="#/events"]');
+  await page.waitForFunction((x) => document.querySelector('#e-count')?.textContent === `${x} Treffer`, n);
+});
+test('Menge: gedrückt halten, loslassen, Tastatur', {}, async ({ page, open, text }) => {
+  await open('#/items');
+  await page.click('.it-tile >> nth=0');
+  const plus = page.locator('.qty-btn[data-d="1"]'), value = async () => Number(await page.inputValue('.qty'));
+  await plus.scrollIntoViewIfNeeded(); await sleep(400); await plus.hover();
+  await page.mouse.down(); await sleep(1100); await page.mouse.up();
+  const held = await value(); expect(held >= 4, 'Halten zählt weiter: ' + held);
+  await sleep(300); expect(await value() === held, 'nach dem Loslassen steht die Zahl');
+  await plus.focus(); await page.keyboard.press('Enter');
+  expect(await value() === held + 1 && (await text('.item-detail .cmd .txt')).endsWith(` ${held + 1}`), 'Taste zählt 1, Befehl trägt die Menge');
+});
+test('Fehlende Datendatei betrifft nur ihren Teil', { errors: true, site: (p) => (p === '/data/Traits.json' ? { status: 404, body: '' } : null) }, async ({ open, text }) => {
+  await open('#/start'); expect(/Traits\.json/.test(await text('.warn')), 'Hinweis nennt die Datei');
+});
+
+// ---------- Start und Zwischenspeicher ----------
+test('Gemischter Zwischenspeicher: lädt einmal frisch', { errors: true, site: (p, n) => (p === '/assets/js/tabs.js' && n === 1 ? { status: 404, body: '' } : null) }, async ({ page, open }) => {
+  await open('#/items'); await page.waitForSelector('.it-tile');
+});
+test('Seite kaputt: Meldung statt Endlosschleife', { errors: true, site: (p) => (p === '/assets/js/core/html.js' ? { body: 'export const x = 1;', contentType: 'text/javascript' } : null) }, async ({ page, net, open }) => {
+  await open('#/items');
+  await page.waitForFunction(() => /konnte nicht geladen/.test(document.getElementById('view').textContent)); await sleep(400);
+  expect(net.hits['/'] === 2, 'genau ein Neuladen');
+});
+test('GitHub-Abruflimit: live.json kommt aus der Rohdatei', {}, async ({ page, net, open }) => {
+  net.github = 403;
+  await open('#/start'); await page.waitForSelector('#u-search'); await sleep(400);
+  expect(net.raw === 1 && await page.locator('#stream-wrap').isHidden(), 'Rohdatei gelesen, „stream: false“ wirkt');
+});
+
+// ---------- Stream ----------
+test('Stream: Reiter- und Lagewechsel lädt die iframes nicht neu', { size: [1500, 900] }, async ({ page, open, go }) => {
+  await open('#/start'); await page.click('[data-stream-start]');
+  await page.evaluate(() => { window.frames0 = [...document.querySelectorAll('#stream-dock iframe')]; });
+  for (const b of ['[data-stream-pos="left"]', '[data-stream-chatside="right"]', '[data-stream-pos="bottom"]', '[data-stream-pos="top"]', '[data-stream-pos="right"]', '[data-stream-collapse]', '#stream-strip']) await page.click(b);
+  for (const h of ['#/items', '#/events', '#/start']) { await go(h); await sleep(80); }
+  expect(await page.evaluate(() => frames0.length === 2 && frames0.every((f) => f.isConnected)), 'dieselben zwei iframes');
+});
+test('Stream: Griffe ziehen, Pfeiltasten, Doppelklick', { size: [1500, 900] }, async ({ page, open }) => {
+  await open('#/start'); await page.waitForSelector('body.stream-side-right');
+  const drag = async (sel, dx, dy) => {
+    const b = await page.locator(sel).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 5 }); await page.mouse.up();
+  };
+  const start = await cssPx(page, '--side-w');
+  await page.click('#stream-resizer'); expect(await cssPx(page, '--side-w') === start, 'Antippen ändert nichts');
+  await drag('#stream-resizer', -100, 0); expect(await cssPx(page, '--side-w') === start + 100, 'Ziehen um 100');
+  await page.reload(); await page.waitForSelector('body.stream-side-right'); expect(await cssPx(page, '--side-w') === start + 100, 'Breite gemerkt');
+  await page.focus('#stream-resizer'); await page.keyboard.press('ArrowRight'); expect(await cssPx(page, '--side-w') === start + 80, 'Pfeiltaste');
+  await page.dblclick('#stream-resizer'); expect(await cssPx(page, '--side-w') === 440, 'Doppelklick setzt zurück');
+  await drag('#stream-split', 0, -60); expect(await page.evaluate(() => JSON.parse(localStorage['ys-stream']).vh > 80), 'Videohöhe gemerkt');
+});
+
+test('Tab-Taste: gewähltes Element liegt nie unter Reitern oder Stream', {}, async ({ page, open }) => {
+  await open('#/mods'); await page.waitForSelector('#m-list a');
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, 3000); });
+  await page.locator('#m-list a >> nth=30').focus();
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Shift+Tab'); await sleep(40);
+    expect(await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), 'sichtbar nach Schritt ' + (i + 1));
+  }
+});
+
+// ---------- Live ----------
+test('Verbinden, sofort auslösen, abmelden', {}, async ({ page, open, go }) => {
+  await link({ page, open });
+  await go('#/events'); await page.click('#e-karma [data-k="Neutral"]'); await sleep(400);
+  const coins = await page.getAttribute('[data-live-coins]', 'data-v');
+  await page.locator('.ev-card:not(.cd-locked) [data-live-buy]:not([disabled]):not(.poor)').first().click();
+  await page.waitForFunction((c) => document.querySelector('[data-live-coins]').dataset.v !== c, coins);
+  await go('#/ich'); await page.click('[data-live="logout"]'); await page.waitForSelector('.live-card [data-live="connect"]');
+});
+test('Charakter: alle Bereiche, Suche behält Fokus, Arbeit übernehmen', {}, async ({ page, open, go }) => {
+  await link({ page, open }); await go('#/ich');
+  for (const tab of await page.$$eval('.ch-tab', (l) => l.map((b) => b.dataset.sub))) {
+    await page.click(`.ch-tab[data-sub="${tab}"]`); await sleep(120);
+    for (const a of await page.$$eval('[data-area]', (l) => l.map((b) => b.dataset.area))) { await page.click(`[data-area="${a}"]`); await sleep(150); expect(!/nicht verfügbar/.test(await page.textContent('.ch-panel')), a); }
+  }
+  await page.click('.ch-tab[data-sub="style"]'); await page.click('[data-area="style"]'); await page.click('[data-style-search]'); await page.keyboard.type('a'); await sleep(1500);
+  expect(await page.evaluate(() => document.activeElement.matches('[data-style-search]') && document.activeElement.value === 'a'), 'Fokus bleibt in der Suche');
+  await page.click('[data-area="work"]'); await page.click('[data-wk][data-d="up"] >> nth=1'); await page.click('[data-wk-apply]');
+  await page.waitForFunction(() => !document.querySelector('[data-wk-apply]'));
+});
+test('Kurzer Aussetzer trennt nicht, langer schon', {}, async ({ page, net, open }) => {
+  await open('#/spiel', true); await page.waitForSelector('.ov-row');
+  const until = Date.now() + 700; net.down = () => Date.now() < until; await sleep(6200);
+  expect(await page.locator('.ov-row').count() === 1, 'nach 0,7 s Aussetzer noch verbunden');
+  net.down = () => true; await page.waitForSelector('#u-search');
+  expect(await page.locator('.live-strip').isHidden(), 'Leiste verschwindet');
+});
+test('Feedback: Text bleibt beim Verbindungswechsel', {}, async ({ page, open }) => {
+  await open('#/start', true); await page.waitForSelector('.live-strip:not([hidden])');
+  await page.click('.fb-open'); await page.fill('.fb-text', 'Mein langer Text');
+  await page.evaluate(async () => { (await import('/assets/js/live/http.js')).emit('change'); });
+  expect(await page.inputValue('.fb-text') === 'Mein langer Text', 'Text noch da');
+  await page.click('.fb-send'); await page.waitForSelector('.fb-panel', { state: 'detached' });
+});
+test('Bilder fallen aus: überall Ersatz statt kaputter Bilder', {}, async ({ page, net, open, go }) => {
+  await open('#/rassen', true); await page.waitForSelector('.live-strip:not([hidden])'); await sleep(400);
+  net.noImages = true;
+  for (const h of ['#/kolonie', '#/spiel', '#/ereignisse', '#/gedenken']) {
+    await go(h); await sleep(700);
+    expect(await page.evaluate(() => ![...document.images].some((i) => i.complete && !i.naturalWidth && i.getAttribute('src') && i.offsetParent)), h);
+  }
+});
+test('Karte: Figur, Folgen, Filter, Weltkarte', {}, async ({ page, open }) => {
+  await open('#/karte', true);
+  await page.click('.mp-strip .mp-chip >> nth=0'); await page.click('.mp-x'); await page.click('.mp-mini button >> nth=1');
+  expect(await page.locator('.mp-card').isHidden(), 'Folgen beendet');
+  await page.click('.mp-fchip >> nth=4'); expect(await page.getAttribute('.mp-fchip >> nth=4', 'aria-pressed') === 'false', 'Filter aus');
+  await page.click('.mp-sub >> nth=1'); expect(!/null/.test(await page.textContent('#mp-body')), 'kein „null“ über der Weltkarte');
+});
+
+await sleep(1200);   // Testserver hochfahren lassen
+await Promise.all(Array.from({ length: 4 }, async () => { let job; while ((job = pending.shift())) await job(); }));
+await browser.close();
+fake.kill();
+console.log(results.sort().join('\n'));
+console.log(process.exitCode ? 'Es gibt Fehler.' : `Alle ${results.length} Tests bestanden.`);
+process.exit();

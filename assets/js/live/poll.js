@@ -1,4 +1,5 @@
-// Wiederkehrende Abfragen: Fragen mehrere Ansichten denselben Pfad ab (z. B. /api/colony oder /api/game in Leiste und Ansicht),
+// Wiederkehrende Abfragen (live.poll): je Pfad nur eine Anfrage, auch wenn mehrere Ansichten dasselbe wollen.
+// Fragen mehrere Ansichten denselben Pfad ab (z. B. /api/colony oder /api/game in Leiste und Ansicht),
 // geht nur EINE Anfrage raus; der kürzeste gewünschte Takt gewinnt, alle Abnehmer bekommen jedes Ergebnis.
 import { S, emit, request } from './http.js';
 

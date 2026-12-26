@@ -1,4 +1,5 @@
-// Bilder für Events und Wetter. RimWorld hat dafür keine eigenen Bilder -> passendes Spielsymbol (data/icons/t_<Def>.png,
+// Bilder für Events und Wetter: passendes Spielsymbol oder Emoji auf farbigem Kreis.
+// RimWorld hat dafür keine eigenen Bilder -> passendes Spielsymbol (data/icons/t_<Def>.png,
 // Tabelle + Namens-Suche) oder, wenn keins passt, ein großes Symbol auf farbigem Kreis in der Karma-Farbe. Nie leer.
 // eventPic()/weatherPic() liefern HTML; danach pics.fillAll(host) aufrufen (macht main.js/pager/Abstimmung).
 import { esc } from '../core/html.js';
